@@ -56,7 +56,8 @@ def build(opt_json):
             out += got
         except Exception as e:
             errs.append(f'ชิ้น {p.letter}: ' + str(e)); traceback.print_exc()
-    for i, s in enumerate(out): s['no'] = f'{i + 1}/{len(out)}'
+    import draw as _dr
+    for i, s in enumerate(out): s['no'] = f'{i + 1}/{len(out)}'; _dr.finish(s)
     return _j(dict(ok=True, sheets=out, errors=errs, job=opt.get('job') or _S['name']))
 
 def dxf_zip():

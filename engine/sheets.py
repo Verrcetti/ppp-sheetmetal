@@ -211,6 +211,7 @@ def flat_sheet(p, opt, sets):
     S = Sheet('flat', f'ชิ้น {p.letter} · ภาพคลี่ + ตารางรู', (', '.join(dict.fromkeys(p.names)) or p.letter)[:40], stxt, notes, p.mat(opt), str(p.count * sets))
     ox = 30; oy = 22 + Hf * sc
     q = lambda x, y: np.array([ox + x * sc, oy - y * sc])
+    i0 = len(S.items)
     for L in fp['loops']: S.pl(np.c_[ox + L[:, 0] * sc, oy - L[:, 1] * sc], 0.35)
     # labels for holes
     fp['feats'].sort(key=lambda f: (round(float(f['c'][1]), 1), float(f['c'][0])))
@@ -231,6 +232,7 @@ def flat_sheet(p, opt, sets):
         S.pl([(ox + Wf * sc + 3, y), (ox + Wf * sc + 9, y)], 0.2, '#c1121f')
         S.tx(ox + Wf * sc + 10, y + 1.1, f"B{i + 1} พับ{d} {round(180 - bd['ang']) if False else round(bd['ang'])}°", 3.0, 'start', 600, '#c1121f')
         S.tx(ox + Wf * sc + 10, y + 5.0, f"R ใน {fmt(bd['rin'])}", 2.8, 'start', 400, '#c1121f')
+    S.add_view((ox, oy - Hf * sc, ox + Wf * sc, oy), i0)
     S.hdim(q(0, 0), q(Wf, 0), oy + 8, fmt(Wf), paren=True)
     ys = [0] + [bd['y'] for bd in sorted(fp['bends'], key=lambda b: b['y'])] + [Hf]
     if len(ys) > 2:

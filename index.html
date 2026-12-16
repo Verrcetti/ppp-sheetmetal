@@ -66,7 +66,7 @@ ol.how{margin:0;padding-left:22px;font-size:14px;max-width:46em}ol.how li{margin
 #view{position:relative;background:light-dark(#d9d5cc,#0d0f11);overflow:hidden;touch-action:none;cursor:grab}
 #paper{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 #paper svg{display:block;width:1188px;height:840px}
-#paper .ann{cursor:move}#paper .ann:hover{filter:drop-shadow(0 0 1.2px #ff8c00)}
+#paper .ann{cursor:move}#paper .ann:hover{filter:drop-shadow(0 0 1.2px #ff8c00)}#paper .vw{cursor:move}#paper .vw:hover>path{stroke:#b35f00}
 #vtools{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;right:10px;pointer-events:none}
 #vtools>*{pointer-events:auto}
 .chip{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:var(--panel);cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:6px}
@@ -123,7 +123,7 @@ ol.how{margin:0;padding-left:22px;font-size:14px;max-width:46em}ol.how li{margin
 <header id="bar">
  <button class="ib" id="back" aria-label="กลับหน้าแรก" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2b2f34"/><path d="M17.39,14.66 L25.76,19.49 L14.61,25.93 L6.24,21.10 Z" fill="#ff8c00" fill-opacity=".6" stroke="#ff8c00" stroke-width="1.1" stroke-linejoin="round"/><path d="M18.32,16.27 L7.17,22.71 L7.17,11.98 L18.32,5.54 Z" fill="#efe6d4" fill-opacity=".20" stroke="#efe6d4" stroke-width="1.1" stroke-linejoin="round"/><path d="M25.76,20.56 L14.61,27.00 L14.61,25.93 L25.76,19.49 Z" fill="#efe6d4" fill-opacity=".20" stroke="#efe6d4" stroke-width="1.1" stroke-linejoin="round"/><path d="M17.39,5.00 L18.32,5.54 L7.17,11.98 L6.24,11.44 Z" fill="#ff8c00" fill-opacity=".6" stroke="#ff8c00" stroke-width="1.1" stroke-linejoin="round"/><path d="M6.24,22.17 L14.61,27.00 L14.61,25.93 L6.24,21.10 Z" fill="#ff8c00" fill-opacity=".35" stroke="#ff8c00" stroke-width="1.1" stroke-linejoin="round"/><path d="M6.24,22.17 L7.17,22.71 L7.17,11.98 L6.24,11.44 Z" fill="#ff8c00" fill-opacity=".35" stroke="#ff8c00" stroke-width="1.1" stroke-linejoin="round"/><path d="M13.40,12.67 L13.44,12.27 L13.57,11.85 L13.78,11.43 L14.05,11.06 L14.36,10.75 L14.69,10.54 L15.01,10.43 L15.30,10.43 L15.54,10.55 L15.71,10.78 L15.80,11.09 L15.80,11.47 L15.71,11.89 L15.54,12.31 L15.30,12.71 L15.01,13.06 L14.69,13.32 L14.36,13.48 L14.05,13.54 L13.78,13.47 L13.57,13.30 L13.44,13.02 L13.40,12.67 Z" fill="#17191c" stroke="#efe6d4" stroke-width=".8"/><path d="M9.68,14.82 L9.73,14.42 L9.86,13.99 L10.06,13.58 L10.33,13.20 L10.64,12.90 L10.97,12.68 L11.29,12.57 L11.59,12.58 L11.83,12.70 L12.00,12.93 L12.09,13.24 L12.09,13.62 L12.00,14.04 L11.83,14.46 L11.59,14.86 L11.29,15.20 L10.97,15.47 L10.64,15.63 L10.33,15.68 L10.06,15.62 L9.86,15.44 L9.73,15.17 L9.68,14.82 Z" fill="#17191c" stroke="#efe6d4" stroke-width=".8"/><path d="M19.44,15.84 L8.29,22.28" stroke="#e03131" stroke-width="1" stroke-dasharray="2 .8"/></svg>
- <h1 id="ttl">PPP.SheetMetal<span class="ver" id="verb">V 1.2</span></h1>
+ <h1 id="ttl">PPP.SheetMetal<span class="ver" id="verb">V 1.3</span></h1>
  <button class="ib" id="dlBtn" aria-label="ไฟล์ที่บันทึก" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg><span id="dlN" class="dln">0</span></button>
  <button class="ib" id="openBtn2" aria-label="เลือกไฟล์ STEP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10H3z"/><path d="M12 12v5M9.5 14.5 12 12l2.5 2.5"/></svg></button>
 </header>
@@ -193,12 +193,13 @@ ol.how{margin:0;padding-left:22px;font-size:14px;max-width:46em}ol.how li{margin
    </div>
    <datalist id="mats"><option value="เหล็กแผ่น SPCC"><option value="เหล็กดำ SS400"><option value="เหล็กกัลวาไนซ์ SGCC"><option value="สแตนเลส SUS304"><option value="สแตนเลส SUS430"><option value="อลูมิเนียม AL5052"></datalist>
   </div>
-  <div class="card"><h4>การคลี่และภาพ</h4>
+  <div class="card"><h4>การแสดงผล</h4>
    <div class="fm">
+    <label class="w2">ขนาดตัวอักษร (ตัวเลขไดเมนชั่น)<select id="fsIn"><option value="2.5">เล็ก 2.5 มม.</option><option value="3" selected>ปกติ 3 มม. (มาตรฐาน)</option><option value="3.5">ใหญ่ 3.5 มม.</option><option value="4">ใหญ่มาก 4 มม.</option></select></label>
     <label>K-factor<input id="kIn" type="number" step="0.01" min="0.2" max="0.5" value="0.44" inputmode="decimal"></label>
     <label class="chk" style="align-self:end"><input type="checkbox" id="hidIn"> แสดงเส้นซ่อน</label>
    </div>
-   <p class="hint">K-factor ใช้คำนวณขนาดคลี่ (เหล็ก 0.40–0.45 · สแตนเลส 0.45) ยืนยันกับช่างพับ</p>
+   <p class="hint">ลากเส้นชิ้นงาน (ภาพหน้า บน ข้าง ภาพคลี่) เพื่อย้ายทั้งภาพพร้อมไดเมนชั่น · ลากตัวเลข/ข้อความ/ป้ายเพื่อย้ายทีละตัว · ปุ่ม "คืนตำแหน่งเดิม" ย้อนกลับทั้งแผ่น<br>K-factor ใช้คำนวณขนาดคลี่ (เหล็ก 0.40–0.45 · สแตนเลส 0.45) ยืนยันกับช่างพับ</p>
   </div>
   <div class="all"><button class="btn pri" id="pdfBtn">บันทึก PDF (A4)</button><button class="btn" id="dxfBtn">DXF ภาพคลี่ (.zip)</button></div>
   <p class="hint">กด <b>บันทึก PDF</b> แล้วเลือกเครื่องพิมพ์ <b>"บันทึกเป็น PDF"</b> (Save as PDF) · ขนาดกระดาษ A4 แนวนอน ขอบกระดาษ "ไม่มี" · iPhone: กดปุ่มแชร์ในหน้าพิมพ์</p>
@@ -214,7 +215,7 @@ ol.how{margin:0;padding-left:22px;font-size:14px;max-width:46em}ol.how li{margin
 <div id="msg" hidden role="alert"><button id="msgX" aria-label="ปิด">×</button><span id="msgT"></span></div>
 <script src="render.js" charset="utf-8"></script>
 <script>
-const APP_VER='V 1.2';
+const APP_VER='V 1.3';
 const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function showMsg(t,ok){$('msgT').textContent=t;$('msg').hidden=false;$('msg').style.borderColor=ok?'var(--ok)':'';if(ok)setTimeout(()=>$('msg').hidden=true,5000)}
@@ -239,7 +240,7 @@ startEngine();
 /* ---------- state ---------- */
 let F=null,R=null,CUR=0,EDITS={},LASTBUF=null;
 const thDate=()=>{const d=new Date();return `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()+543}`};
-$('dateIn').value=thDate();$('matIn').value=LS.get('mat','');$('kIn').value=LS.get('K',0.44);
+$('dateIn').value=thDate();$('fsIn').value=String(LS.get('fs',3));$('matIn').value=LS.get('mat','');$('kIn').value=LS.get('K',0.44);
 $('openBtn').onclick=$('openBtn2').onclick=()=>$('fi').click();
 $('fi').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openFile(f)};
 async function openFile(f){
@@ -259,7 +260,7 @@ async function build(){
   if(!R.ok){showMsg(R.error||'ทำแบบไม่ได้');return}
   CUR=Math.min(CUR,R.sheets.length-1);renderPanel();draw(true)
  }catch(e){busy();showMsg('ทำแบบไม่ได้: '+e.message)}}
-function meta(){return{job:$('jobIn').value.trim()||(F&&F.name)||'',date:$('dateIn').value.trim()}}
+function meta(){return{job:$('jobIn').value.trim()||(F&&F.name)||'',date:$('dateIn').value.trim(),fs:(+$('fsIn').value||3)/3}}
 function sheetView(s){
  const sets=Math.max(1,parseInt($('setsIn').value)||1),mat=$('matIn').value.trim(),o=Object.assign({},s);
  const whole=s.kind==='asm'||/^tube/.test(s.kind);
@@ -290,7 +291,10 @@ const view=$('view');const ptrs=new Map();let drag=null,pinch=null;
 view.addEventListener('wheel',e=>{e.preventDefault();const r=view.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,k=Math.exp(-e.deltaY*0.0015),ns=Math.min(12,Math.max(.15,V.s*k));V.x=mx-(mx-V.x)*ns/V.s;V.y=my-(my-V.y)*ns/V.s;V.s=ns;apply()},{passive:false});
 view.addEventListener('pointerdown',e=>{if(e.target.closest('#vtools'))return;view.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
  if(ptrs.size===2){drag=null;const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:V.s,x:V.x,y:V.y,cx:(a[0]+b[0])/2,cy:(a[1]+b[1])/2};return}
- const g=e.target.closest('.ann');drag=g?{ann:+g.dataset.id,x:e.clientX,y:e.clientY,base:(EDITS[CUR]||{})[g.dataset.id]||[0,0]}:{pan:true,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y}});
+ const g=e.target.closest('.ann'),vw=g?null:e.target.closest('.vw');
+ if(g)drag={ann:g.dataset.id,x:e.clientX,y:e.clientY,base:(EDITS[CUR]||{})[g.dataset.id]||[0,0]};
+ else if(vw){const k='v'+vw.dataset.v;drag={ann:k,x:e.clientX,y:e.clientY,base:(EDITS[CUR]||{})[k]||[0,0]}}
+ else drag={pan:true,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y}});
 view.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
  if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),r=view.getBoundingClientRect(),cx=pinch.cx-r.left,cy=pinch.cy-r.top,ns=Math.min(12,Math.max(.15,pinch.s*d/pinch.d));V.x=cx-(cx-pinch.x)*ns/pinch.s;V.y=cy-(cy-pinch.y)*ns/pinch.s;V.s=ns;apply();return}
  if(!drag)return;
@@ -302,6 +306,7 @@ function endPtr(e){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(drag&&d
 view.addEventListener('pointerup',endPtr);view.addEventListener('pointercancel',endPtr);
 function bindAnn(){}
 window.addEventListener('resize',()=>{if(R)fit()});
+$('fsIn').addEventListener('change',()=>{LS.set('fs',+$('fsIn').value);if(R)draw()});
 ['jobIn','matIn','setsIn','dateIn'].forEach(id=>$(id).addEventListener('input',()=>{if(!F)return;LS.set('mat',$('matIn').value);LS.set('job:'+F.file,$('jobIn').value);LS.set('sets:'+F.file,$('setsIn').value);if(R)draw()}));
 $('kIn').addEventListener('change',()=>{LS.set('K',+$('kIn').value||0.44);if(F)build()});
 $('hidIn').addEventListener('change',()=>{if(F)build()});

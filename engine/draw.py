@@ -46,7 +46,7 @@ def tbox(x, y, s, size, anchor):
 
 class Sheet:
     def __init__(self, kind, title, sub, scale_txt, notes, mat, qty='1'):
-        self.d = dict(kind=kind, title=title, sub=sub, scale=scale_txt, notes=notes, mat=mat, qty=qty, items=[], warn=[], cnt=1, t=None, letter='')
+        self.d = dict(kind=kind, title=title, sub=sub, scale=scale_txt, notes=notes, mat=mat, qty=qty, items=[], warn=[], cnt=1, t=None, letter='', views=[])
         self.occ = Occ(); self.n = 0
     @property
     def items(self): return self.d['items']
@@ -56,8 +56,13 @@ class Sheet:
         if len(P) < 2: return
         self.items.append(dict(t='pl', p=np.round(P, 3).ravel().tolist(), w=w, c=c, d=dash))
         if occ: self.occ.line(P, 0.25)
+    def add_view(self, box, i0):
+        """items from i0 on are the drawing of one view: the user can drag it with its dimensions"""
+        k = len(self.d['views']); self.d['views'].append([round(v, 2) for v in box])
+        for it in self.items[i0:]:
+            if it['t'] == 'pl': it['v'] = k
     def tx(self, x, y, s, size=DT, anchor='middle', wt=400, c='#111', rot=0, occ=True):
-        self.items.append(dict(t='tx', x=round(x, 3), y=round(y, 3), s=str(s), z=size, a=anchor, wt=wt, c=c, r=rot))
+        self.items.append(dict(t='tx', x=round(x, 3), y=round(y, 3), s=str(s), z=size, a=anchor, wt=wt, c=c, r=rot, id=self.id()))
         if occ and not rot: self.occ.rect(*tbox(x, y, s, size, anchor), text=True)
     # ---- dimensions (geometry only; the app draws arrows / extension lines the same way)
     def hdim(self, A, B, yl, s, paren=False):
@@ -144,6 +149,8 @@ class PV:
     def P(self, P3): return self.m(self.V.p2(np.atleast_2d(P3)))[0]
     def q(self, q2): return self.m(np.atleast_2d(q2))[0]
     def draw(self, S, hidden=False):
+        i0 = len(S.items); self._draw(S, hidden); S.add_view((self.x, self.y, self.x + self.w, self.y + self.h), i0)
+    def _draw(self, S, hidden=False):
         for p in self.V.vis: S.pl(self.m(geo.simplify(p, 0.02 / max(self.sc, 0.05))), 0.35)
         for p in self.V.thin: S.pl(self.m(geo.simplify(p, 0.02 / max(self.sc, 0.05))), 0.2, '#333')
         if hidden:
@@ -260,3 +267,23 @@ def dfm(b, feats_all, prof):
                 L = abs((e[1][1] - e[0][1]) @ s['d'])
                 if L < 2 * t: out.append(f"ปีกพับสั้น {fmt(L)} < {fmt(2 * t)} มม.")
     return list(dict.fromkeys(out))
+
+
+def finish(d):
+    """attach every dimension / note to the nearest view (within 30 mm) so it moves with that view"""
+    V = d.get('views') or []
+    if not V: return d
+    def dist(p, b):
+        dx = max(b[0] - p[0], 0, p[0] - b[2]); dy = max(b[1] - p[1], 0, p[1] - b[3]); return math.hypot(dx, dy)
+    for it in d['items']:
+        if 'v' in it or it['t'] == 'tb': continue
+        if it['t'] == 'pl':
+            P = np.array(it['p']).reshape(-1, 2); c = P.mean(0); k = min(range(len(V)), key=lambda i: dist(c, V[i]))
+            if dist(c, V[k]) <= 10: it['v'] = k
+            continue
+        p = {'hd': lambda: it['A'], 'vd': lambda: it['A'], 'ad': lambda: it['A'], 'an': lambda: it['C'], 'ld': lambda: it['A'],
+             'bl': lambda: it['P'], 'tx': lambda: (it['x'], it['y'])}.get(it['t'])
+        if not p: continue
+        p = p(); k = min(range(len(V)), key=lambda i: dist(p, V[i])); 
+        if dist(p, V[k]) <= 30: it['v'] = k
+    return d

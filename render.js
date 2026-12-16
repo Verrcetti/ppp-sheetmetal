@@ -2,7 +2,8 @@
    Every dimension / note is a <g data-id> the user can drag; edits = {id: [dx, dy]} are applied here. */
 (function (G) {
   const W = 297, H = 210, O = 5, I = 10, TBW = 122, TBH = 30, TBX = W - I - TBW, TBY = H - I - TBH;
-  const INK = '#111', THIN = 0.18, FONT = "'Plex Thai', 'IBM Plex Sans Thai', sans-serif", DT = 3.0;
+  const INK = '#111', THIN = 0.18, FONT = "'Plex Thai', 'IBM Plex Sans Thai', sans-serif";
+  let FS = 1, DT = 3.0;                                    /* text scale chosen in the app (frame text is not scaled) */
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const f3 = v => (+v).toFixed(3);
   function tw(s, z) { let w = 0; for (const c of String(s)) { const o = c.codePointAt(0); w += o < 0x0E00 ? 0.62 : ('ัิีึืุูู่้๊๋็์ํ'.includes(c) ? 0 : 0.6); } return w * z; }
@@ -14,6 +15,7 @@
   }
   const line = (a, b, w = THIN, c = INK, d = null) => path([a[0], a[1], b[0], b[1]], w, c, d);
   function text(x, y, s, z = DT, a = 'middle', wt = 400, c = INK, rot = 0, halo = true) {
+    if (halo) z = z * FS;
     const tr = rot ? ` transform="rotate(${rot} ${f3(x)} ${f3(y)})"` : '';
     const hl = halo ? ' stroke="#fff" stroke-width="0.9" paint-order="stroke" stroke-linejoin="round"' : '';
     return `<text x="${f3(x)}" y="${f3(y)}" font-size="${z}" font-family="${FONT}" font-weight="${wt}" text-anchor="${a}" fill="${c}"${hl}${tr}>${esc(s)}</text>`;
@@ -26,7 +28,7 @@
   function hdim(it, dx, dy) {
     const A = it.A, B = it.B, yl = it.y + dy; let o = '';
     for (const p of [A, B]) { const s = yl > p[1] ? 1 : -1; o += line([p[0], p[1] + s * .8], [p[0], yl + s * 1.5]); }
-    const lo = Math.min(A[0], B[0]), hi = Math.max(A[0], B[0]), w = tw(it.s, DT);
+    const lo = Math.min(A[0], B[0]), hi = Math.max(A[0], B[0]), w = tw(it.s, DT * FS);
     if (hi - lo > w + 2) { o += line([lo, yl], [hi, yl]) + arrow([lo, yl], [-1, 0]) + arrow([hi, yl], [1, 0]); }
     else { o += line([lo - 4.5, yl], [hi + 4.5, yl]) + arrow([lo, yl], [1, 0]) + arrow([hi, yl], [-1, 0]); }
     return o + text((it.tx != null ? it.tx : (lo + hi) / 2) + dx, (it.ty != null ? it.ty + dy : yl - .9), it.s);
@@ -34,7 +36,7 @@
   function vdim(it, dx, dy) {
     const A = it.A, B = it.B, xl = it.x + dx; let o = '';
     for (const p of [A, B]) { const s = xl > p[0] ? 1 : -1; o += line([p[0] + s * .8, p[1]], [xl + s * 1.5, p[1]]); }
-    const lo = Math.min(A[1], B[1]), hi = Math.max(A[1], B[1]), w = tw(it.s, DT);
+    const lo = Math.min(A[1], B[1]), hi = Math.max(A[1], B[1]), w = tw(it.s, DT * FS);
     if (hi - lo > 6.5) o += line([xl, lo], [xl, hi]) + arrow([xl, lo], [0, -1]) + arrow([xl, hi], [0, 1]);
     else o += line([xl, lo - 4.5], [xl, hi + 4.5]) + arrow([xl, lo], [0, 1]) + arrow([xl, hi], [0, -1]);
     if (hi - lo > w + 2) o += text(xl - .9, (lo + hi) / 2 + dy, it.s, DT, 'middle', 400, INK, -90);
@@ -62,10 +64,10 @@
   }
   function leader(it, dx, dy) {
     const A = it.A, B = [it.B[0] + dx, it.B[1] + dy], z = it.z || 2.8, lines = it.s;
-    const L = Math.max(...lines.map(s => tw(s, z))) + 1.5, sh = it.a === 'start' ? L : -L;
+    const L = Math.max(...lines.map(s => tw(s, z * FS))) + 1.5, sh = it.a === 'start' ? L : -L;
     let o = path([A[0], A[1], B[0], B[1], B[0] + sh, B[1]], THIN) + arrow(A, [A[0] - B[0], A[1] - B[1]], 1.7);
     const x0 = B[0] + (it.a === 'start' ? .6 : -.6);
-    lines.slice().reverse().forEach((s, i) => { o += text(x0, B[1] - .9 - i * (z + 1), s, z, it.a); });
+    lines.slice().reverse().forEach((s, i) => { o += text(x0, B[1] - .9 - i * (z * FS + 1), s, z, it.a); });
     return o;
   }
   function balloon(it, dx, dy) {
@@ -109,15 +111,24 @@
     return o;
   }
   function renderSheet(sh, meta, edits) {
-    edits = edits || {};
+    edits = edits || {}; FS = (meta && meta.fs) || 1;
     let o = `<svg xmlns="http://www.w3.org/2000/svg" class="sheet" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fff"/>`;
-    for (const it of sh.items) {
-      if (it.t === 'pl') { o += path(it.p, it.w, it.c, it.d); continue; }
-      if (it.t === 'tx') { o += text(it.x, it.y, it.s, it.z, it.a, it.wt, it.c, it.r); continue; }
+    const one = it => {
+      if (it.t === 'pl') return path(it.p, it.w, it.c, it.d);
       const [dx, dy] = edits[it.id] || [0, 0];
+      if (it.t === 'tx') { const t = text(it.x + dx, it.y + dy, it.s, it.z, it.a, it.wt, it.c, it.r); return it.id ? `<g class="ann" data-id="${it.id}">${t}</g>` : t; }
       const fn = { hd: hdim, vd: vdim, ad: adim, an: angle, ld: leader, bl: balloon, tb: table }[it.t];
-      if (fn) o += `<g class="ann" data-id="${it.id}">${fn(it, dx, dy)}</g>`;
-    }
+      return fn ? `<g class="ann" data-id="${it.id}">${fn(it, dx, dy)}</g>` : '';
+    };
+    const V = sh.views || [], groups = V.map(() => []), rest = [];
+    for (const it of sh.items) (it.v != null && groups[it.v] ? groups[it.v] : rest).push(it);
+    V.forEach((b, k) => {
+      const [vx, vy] = edits['v' + k] || [0, 0];
+      o += `<g class="vw" data-v="${k}" transform="translate(${f3(vx)} ${f3(vy)})"><rect class="vhit" x="${f3(b[0])}" y="${f3(b[1])}" width="${f3(b[2] - b[0])}" height="${f3(b[3] - b[1])}" fill="#fff" fill-opacity="0"/>` +
+        groups[k].map(one).join('') + '</g>';
+    });
+    o += rest.map(one).join('');
+    FS = 1;
     return o + frame(sh, meta) + '</svg>';
   }
   G.PPPSM = { renderSheet, tw };
