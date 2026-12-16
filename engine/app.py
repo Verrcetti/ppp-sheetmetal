@@ -1,7 +1,7 @@
 """PPP.SheetMetal entry points (Pyodide worker or CPython)."""
 import json, io, zipfile, math, datetime, traceback
 import numpy as np
-import stepread, geo, feat, sheets as SH, dxfw
+import stepread, geo, feat, sheets as SH, dxfw, tube
 
 _S = {}
 
@@ -23,7 +23,7 @@ def open_step(data, fname):
         allb = [geo.Body(M, sb).setup() for sb in B] if len(B) > 1 else [parts[0].b]
         _S.clear(); _S.update(M=M, parts=parts, all=allb, name=fname.rsplit('.', 1)[0])
         return _j(dict(ok=True, name=_S['name'], bodies=len(B), parts=[dict(letter=p.letter, name=', '.join(dict.fromkeys(p.names)),
-                   kind=p.b.kind, kind_txt=p.kind_txt, t=p.b.t, ext=np.round(p.b.ext, 2), count=p.count) for p in parts]))
+                   kind=p.kind, kind_txt=p.kind_txt, t=p.b.t, ext=np.round(p.b.ext, 2), count=p.count) for p in parts]))
     except Exception as e:
         return _j(dict(ok=False, error='อ่านไฟล์ไม่ได้: ' + str(e), tb=traceback.format_exc()[-800:]))
 
@@ -33,10 +33,17 @@ def build(opt_json):
     parts = _S['parts']; out = []; errs = []
     for p in parts:
         if getattr(p, '_K', None) != K: p.prep(K); p._K = K
-    if len(_S['all']) > 1:
+    tparts = [p for p in parts if p.tk]
+    if len(_S['all']) > 1 and len(tparts) < len(parts):
         try: out.append(SH.assembly_sheet(parts, _S['all'], opt, sets).d)
         except Exception as e: errs.append('ภาพรวมชุด: ' + str(e))
+    if tparts:
+        try:
+            for d in tube.frame_sheets(tparts, _S['all'], opt, sets):
+                d.update(cnt=1, t=None, letter='', parts=[p.letter for p in tparts]); out.append(d)
+        except Exception as e: errs.append('โครงท่อ: ' + str(e)); traceback.print_exc()
     for p in parts:
+        if p.tk: continue
         try:
             got = []
             if p.b.kind == 'bent':

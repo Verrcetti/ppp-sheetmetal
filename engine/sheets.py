@@ -9,7 +9,7 @@ DEBURR = 'ลบคมทุกขอบและทุกรู · ผิว/�
 class Part:
     def __init__(self, M, sb, b):
         self.M, self.sb, self.b = M, sb, b; self.views = {}; self.count = 1; self.names = [b.name] if b.name and b.name.upper() != 'NONE' else []
-        self.letter = '?'; self.flat = None; self.flat_err = None; self.prof = None; self.feats = {}
+        self.letter = '?'; self.flat = None; self.tk = None; self.flat_err = None; self.prof = None; self.feats = {}
     def view(self, name):
         if name not in self.views: self.views[name] = geo.View([self.b], name, frame=(self.b.R, self.b.o))
         return self.views[name]
@@ -25,7 +25,11 @@ class Part:
                 if b.kind == 'flat' and vn == 'front': continue
                 V = self.view(vn); self.feats[vn] = feat.features(b, np.array(v), V.p2)
     @property
-    def kind_txt(self): return {'bent': 'ชิ้นพับ', 'flat': 'แผ่นเรียบ', 'other': 'ชิ้นอื่น'}[self.b.kind]
+    def kind_txt(self):
+        if self.tk: return {'tube': 'ท่อ', 'conn': 'ข้อต่อ'}[self.tk['k']]
+        return {'bent': 'ชิ้นพับ', 'flat': 'แผ่นเรียบ', 'other': 'ชิ้นอื่น'}[self.b.kind]
+    @property
+    def kind(self): return self.tk['k'] if self.tk else self.b.kind
     def mat(self, opt):
         if opt.get('mat'): return opt['mat'] + (f' หนา {fmt(self.b.t)} มม.' if self.b.t and 'หนา' not in opt['mat'] else '')
         return f'เหล็กแผ่น หนา {fmt(self.b.t)} มม. (ระบุเกรด)' if self.b.t else 'ระบุวัสดุ'
@@ -42,8 +46,16 @@ def group_parts(M, bodies):
                 break
         else:
             p = Part(M, sb, b); p.sig = sig; parts.append(p)
-    L = [c for c in 'ACDEFGHJKLMNPQRTUVWXYZ']
-    for i, p in enumerate(parts): p.letter = L[i % len(L)] + ('' if i < len(L) else str(i // len(L)))
+    import tube
+    for p in parts:
+        if p.b.kind == 'other': p.tk = tube.classify(p.b)
+    L = [c for c in 'ADEFGHJKLMNPQRUVWXYZ']; i = 0
+    tb = sorted([p for p in parts if p.tk and p.tk['k'] == 'tube'], key=lambda p: -p.tk['L'])
+    for k, p in enumerate(tb): p.letter = f'T{k + 1}'
+    for k, p in enumerate([p for p in parts if p.tk and p.tk['k'] == 'conn']): p.letter = f'C{k + 1}'
+    for p in parts:
+        if p.tk: continue
+        p.letter = L[i % len(L)] + ('' if i < len(L) else str(i // len(L))); i += 1
     return parts
 
 # ---------------------------------------------------------------- formed (after bending) sheet
@@ -281,6 +293,11 @@ def other_sheet(p, opt, sets):
 def assembly_sheet(parts, all_bodies, opt, sets):
     rows = []
     for p in parts:
+        if p.tk:
+            if p.tk['k'] == 'tube': size = f"Ø{fmt(p.tk['OD'])}×{fmt(p.tk['wall'])} ยาว {fmt(p.tk['L'])}"
+            else:
+                import tube as _t; size = ' '.join(_t.conn_txt(p.tk))
+            rows.append([p.letter, (', '.join(dict.fromkeys(p.names)) or '—')[:18], p.kind_txt, '—', size, str(p.count * sets)]); continue
         size = (f"{fmt(p.flat['size'][0])} × {fmt(p.flat['size'][1])}" if p.flat is not None else
                 (f"{fmt(p.b.ext[0])} × {fmt(p.b.ext[1])}" if p.b.kind == 'flat' else ' × '.join(f'{v:.0f}' for v in sorted(p.b.ext, reverse=True))))
         rows.append([p.letter, (', '.join(dict.fromkeys(p.names)) or '—')[:18], p.kind_txt, fmt(p.b.t) if p.b.t else '—', size, str(p.count * sets)])
@@ -302,5 +319,5 @@ def assembly_sheet(parts, all_bodies, opt, sets):
             if S.occ.free(C[0] - 3.6, C[1] - 3.6, C[0] + 3.6, C[1] + 3.6): break
         S.balloon(A, C, p.letter)
     S.tx(186, 19, 'รายการชิ้น', 3.2, 'start', 600)
-    S.table(186, 22, [['ชิ้น', 8], ['ชื่อ', 27], ['ชนิด', 15], ['หนา', 8], ['ขนาด (คลี่)', 31], ['จำนวน', 11]], rows[:24])
+    S.table(186, 22, [['ชิ้น', 8], ['ชื่อ', 27], ['ชนิด', 15], ['หนา', 8], ['ขนาด / คลี่', 31], ['จำนวน', 11]], rows[:24])
     return S

@@ -1,7 +1,7 @@
 /* PPP.SheetMetal engine worker: Pyodide (Python in the browser) + numpy + shapely + engine/*. Cached offline by sw.js. */
 importScripts('pyodide/pyodide.js');
 let py = null, ready = null;
-const ENGINE = ['stepread.py', 'unroll.py', 'dxfw.py', 'geo.py', 'feat.py', 'draw.py', 'sheets.py', 'app.py'];
+const ENGINE = ['stepread.py', 'unroll.py', 'dxfw.py', 'geo.py', 'feat.py', 'draw.py', 'sheets.py', 'tube.py', 'app.py'];
 function boot(v) {
   if (!ready) ready = (async () => {
     postMessage({ t: 'status', msg: 'กำลังโหลดเครื่องคำนวณ (Python)…' });

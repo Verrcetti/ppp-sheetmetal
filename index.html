@@ -83,7 +83,7 @@ ol.how{margin:0;padding-left:22px;font-size:14px;max-width:46em}ol.how li{margin
 .tb{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0}.tb th,.tb td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
 .tb th{color:var(--mute);font-weight:500}.tb tr[data-s]{cursor:pointer}.tb tr.cur td{background:color-mix(in srgb,var(--acc) 16%,transparent)}
 .tb td.nm{max-width:130px;overflow:hidden;text-overflow:ellipsis}
-.kd{font-size:11px;border-radius:5px;padding:1px 6px;color:#fff;background:#5c6670}.kd.bent{background:#ff8c00;color:#1b1205}.kd.flat{background:#1971c2}
+.kd{font-size:11px;border-radius:5px;padding:1px 6px;color:#fff;background:#5c6670}.kd.bent{background:#ff8c00;color:#1b1205}.kd.flat{background:#1971c2}.kd.tube{background:#2b8a3e}.kd.conn{background:#7048e8}
 .fm{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
 .fm label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}.fm label.w2{grid-column:1/-1}
 .fm input,.fm select{min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--panel);width:100%}
@@ -123,7 +123,7 @@ ol.how{margin:0;padding-left:22px;font-size:14px;max-width:46em}ol.how li{margin
 <header id="bar">
  <button class="ib" id="back" aria-label="กลับหน้าแรก" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2b2f34"/><path d="M17.39,14.66 L25.76,19.49 L14.61,25.93 L6.24,21.10 Z" fill="#ff8c00" fill-opacity=".6" stroke="#ff8c00" stroke-width="1.1" stroke-linejoin="round"/><path d="M18.32,16.27 L7.17,22.71 L7.17,11.98 L18.32,5.54 Z" fill="#efe6d4" fill-opacity=".20" stroke="#efe6d4" stroke-width="1.1" stroke-linejoin="round"/><path d="M25.76,20.56 L14.61,27.00 L14.61,25.93 L25.76,19.49 Z" fill="#efe6d4" fill-opacity=".20" stroke="#efe6d4" stroke-width="1.1" stroke-linejoin="round"/><path d="M17.39,5.00 L18.32,5.54 L7.17,11.98 L6.24,11.44 Z" fill="#ff8c00" fill-opacity=".6" stroke="#ff8c00" stroke-width="1.1" stroke-linejoin="round"/><path d="M6.24,22.17 L14.61,27.00 L14.61,25.93 L6.24,21.10 Z" fill="#ff8c00" fill-opacity=".35" stroke="#ff8c00" stroke-width="1.1" stroke-linejoin="round"/><path d="M6.24,22.17 L7.17,22.71 L7.17,11.98 L6.24,11.44 Z" fill="#ff8c00" fill-opacity=".35" stroke="#ff8c00" stroke-width="1.1" stroke-linejoin="round"/><path d="M13.40,12.67 L13.44,12.27 L13.57,11.85 L13.78,11.43 L14.05,11.06 L14.36,10.75 L14.69,10.54 L15.01,10.43 L15.30,10.43 L15.54,10.55 L15.71,10.78 L15.80,11.09 L15.80,11.47 L15.71,11.89 L15.54,12.31 L15.30,12.71 L15.01,13.06 L14.69,13.32 L14.36,13.48 L14.05,13.54 L13.78,13.47 L13.57,13.30 L13.44,13.02 L13.40,12.67 Z" fill="#17191c" stroke="#efe6d4" stroke-width=".8"/><path d="M9.68,14.82 L9.73,14.42 L9.86,13.99 L10.06,13.58 L10.33,13.20 L10.64,12.90 L10.97,12.68 L11.29,12.57 L11.59,12.58 L11.83,12.70 L12.00,12.93 L12.09,13.24 L12.09,13.62 L12.00,14.04 L11.83,14.46 L11.59,14.86 L11.29,15.20 L10.97,15.47 L10.64,15.63 L10.33,15.68 L10.06,15.62 L9.86,15.44 L9.73,15.17 L9.68,14.82 Z" fill="#17191c" stroke="#efe6d4" stroke-width=".8"/><path d="M19.44,15.84 L8.29,22.28" stroke="#e03131" stroke-width="1" stroke-dasharray="2 .8"/></svg>
- <h1 id="ttl">PPP.SheetMetal<span class="ver" id="verb">V 1.0</span></h1>
+ <h1 id="ttl">PPP.SheetMetal<span class="ver" id="verb">V 1.1</span></h1>
  <button class="ib" id="dlBtn" aria-label="ไฟล์ที่บันทึก" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg><span id="dlN" class="dln">0</span></button>
  <button class="ib" id="openBtn2" aria-label="เลือกไฟล์ STEP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10H3z"/><path d="M12 12v5M9.5 14.5 12 12l2.5 2.5"/></svg></button>
 </header>
@@ -155,6 +155,7 @@ ol.how{margin:0;padding-left:22px;font-size:14px;max-width:46em}ol.how li{margin
    <div class="lg"><i style="background:#1971c2"></i><div><b>ระยะพับถึง virtual sharp</b><span>ภาพด้านข้างบอกความยาวปีก มุมพับ R ใน และความหนา</span></div></div>
    <div class="lg"><i style="background:#c1121f"></i><div><b>ภาพคลี่ = อ้างอิง</b><span>ตัวเลขในวงเล็บ · เส้นพับประแดง ทิศขึ้น/ลง · ตารางรู (วัดจากมุมล่างซ้าย) · ตารางพับ · K-factor ตั้งเองได้ (ค่าตั้งต้น 0.44)</span></div></div>
    <div class="lg"><i style="background:#2b8a3e"></i><div><b>ตรวจก่อนส่ง</b><span>รูถึงขอบ ≥ 2T · รูถึงแนวพับ ≥ 2.5T + R · R ใน ≥ T · ปีกสั้น · รัศมีพับในโมเดลไม่สัมพันธ์ · เคาเตอร์ซิงค์ลึกเกิน</span></div></div>
+   <div class="lg"><i style="background:#2b8a3e"></i><div><b>โครงท่อ + ข้อต่อ</b><span>ภาพประกอบวัดถึงแนวศูนย์กลางท่อ พร้อมมุมท่อเฉียง · รายการตัดท่อ + แผนตัดจากท่อยาว 6 ม. · ข้อต่อบอกความยาวแขน มุมแขน Ø นอก/ใน · ภาพตัดการสวมท่อ</span></div></div>
    <div class="lg"><i style="background:#868e96"></i><div><b>แก้ตำแหน่งได้</b><span>ลากไดเมนชั่น ข้อความชี้ และป้ายชิ้น ย้ายไปที่ว่างได้ก่อนบันทึก PDF</span></div></div>
   </div>
  </div>
@@ -213,7 +214,7 @@ ol.how{margin:0;padding-left:22px;font-size:14px;max-width:46em}ol.how li{margin
 <div id="msg" hidden role="alert"><button id="msgX" aria-label="ปิด">×</button><span id="msgT"></span></div>
 <script src="render.js" charset="utf-8"></script>
 <script>
-const APP_VER='V 1.0';
+const APP_VER='V 1.1';
 const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function showMsg(t,ok){$('msgT').textContent=t;$('msg').hidden=false;$('msg').style.borderColor=ok?'var(--ok)':'';if(ok)setTimeout(()=>$('msg').hidden=true,5000)}
@@ -261,17 +262,18 @@ async function build(){
 function meta(){return{job:$('jobIn').value.trim()||(F&&F.name)||'',date:$('dateIn').value.trim()}}
 function sheetView(s){
  const sets=Math.max(1,parseInt($('setsIn').value)||1),mat=$('matIn').value.trim(),o=Object.assign({},s);
- o.qty=s.kind==='asm'?sets+' ชุด':String(s.cnt*sets);
- if(mat)o.mat=s.kind==='asm'?mat:(s.t?`${mat} หนา ${+(+s.t).toFixed(2)} มม.`:mat);
+ const whole=s.kind==='asm'||/^tube/.test(s.kind);
+ o.qty=whole?sets+' ชุด':String(s.cnt*sets);
+ if(mat)o.mat=s.msfx?`${mat} · ${s.msfx}`:(s.kind==='asm'?mat:(s.t?`${mat} หนา ${+(+s.t).toFixed(2)} มม.`:mat));
  return o}
 function svgOf(i){return PPPSM.renderSheet(sheetView(R.sheets[i]),meta(),EDITS[i]||{})}
 function renderPanel(){
- const kt={bent:'ชิ้นพับ',flat:'แผ่นเรียบ',other:'ชิ้นอื่น'};
- const first=L=>R.sheets.findIndex(s=>s.letter===L);
- $('plist').innerHTML='<tr><th>ชิ้น</th><th>ชื่อ</th><th>ชนิด</th><th>หนา</th><th>จำนวน</th></tr>'+F.parts.map(p=>`<tr data-s="${first(p.letter)}"${R.sheets[CUR]&&R.sheets[CUR].letter===p.letter?' class="cur"':''}><td><b>${esc(p.letter)}</b></td><td class="nm" title="${esc(p.name)}">${esc(p.name||'—')}</td><td><span class="kd ${p.kind}">${kt[p.kind]}</span></td><td>${p.t?(+p.t).toFixed(1):'—'}</td><td>${p.count}</td></tr>`).join('');
+ const kt={bent:'ชิ้นพับ',flat:'แผ่นเรียบ',other:'ชิ้นอื่น',tube:'ท่อ',conn:'ข้อต่อ'};
+ const first=L=>{let i=R.sheets.findIndex(s=>s.letter===L);if(i<0)i=R.sheets.findIndex(s=>(s.parts||[]).includes(L)&&s.kind==='tubelist');return i};
+ $('plist').innerHTML='<tr><th>ชิ้น</th><th>ชื่อ</th><th>ชนิด</th><th>หนา</th><th>จำนวน</th></tr>'+F.parts.slice().sort((a,b)=>a.letter.localeCompare(b.letter,'en',{numeric:true})).map(p=>`<tr data-s="${first(p.letter)}"${R.sheets[CUR]&&R.sheets[CUR].letter===p.letter?' class="cur"':''}><td><b>${esc(p.letter)}</b></td><td class="nm" title="${esc(p.name)}">${esc(p.name||'—')}</td><td><span class="kd ${p.kind}">${kt[p.kind]}</span></td><td>${p.t?(+p.t).toFixed(1):'—'}</td><td>${p.count}</td></tr>`).join('');
  $('plist').querySelectorAll('tr[data-s]').forEach(tr=>tr.onclick=()=>{const s=+tr.dataset.s;if(s>=0){CUR=s;draw(true);renderPanel()}});
- const W2=[];R.sheets.forEach((s,i)=>(s.warn||[]).forEach(w=>W2.push(`ชิ้น ${s.letter}: ${w}`)));
- $('warn').innerHTML=W2.length?`<div class="warnbox"><b><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2 1 21h22z" fill="#ffd43b" stroke="#fff" stroke-width="1.2"/><path d="M12 9v5" stroke="#1b1205" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.3" fill="#1b1205"/></svg>ตรวจแบบก่อนส่งช่าง (${W2.length})</b><ul>${[...new Set(W2)].map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>`:'';
+ const W2=[];R.sheets.forEach((s,i)=>(s.warn||[]).forEach(w=>W2.push(s.letter?`ชิ้น ${s.letter}: ${w}`:`โครงท่อ: ${w}`)));const WU=[...new Set(W2)];
+ $('warn').innerHTML=W2.length?`<div class="warnbox"><b><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2 1 21h22z" fill="#ffd43b" stroke="#fff" stroke-width="1.2"/><path d="M12 9v5" stroke="#1b1205" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.3" fill="#1b1205"/></svg>ตรวจแบบก่อนส่งช่าง (${WU.length})</b><ul>${WU.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>`:'';
  $('errs').textContent=(R.errors||[]).join(' · ')}
 
 /* ---------- sheet viewer: zoom / pan / drag annotations ---------- */
