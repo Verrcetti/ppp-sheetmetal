@@ -1,0 +1,18 @@
+{
+ "name": "PPP.SheetMetal — ทำแบบงานเหล็กแผ่นจาก STEP",
+ "short_name": "PPP.SheetMetal",
+ "id": "/ppp-sheetmetal/",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#17191c",
+ "theme_color": "#17191c",
+ "lang": "th",
+ "icons": [
+  {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+ ],
+ "file_handlers": [{"action": "./", "accept": {"model/step": [".step", ".stp"], "application/step": [".step", ".stp"]}}],
+ "launch_handler": {"client_mode": "focus-existing"},
+ "description": "ทำแบบงานเหล็กแผ่น A4 (ภาพหลังพับ ภาพคลี่ เส้นพับ ไดเมนชั่น ตารางรู) จากไฟล์ STEP ตามมาตรฐานพิพัฒนพงศ์การช่าง"
+}
