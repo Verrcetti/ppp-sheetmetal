@@ -45,9 +45,11 @@ def tbox(x, y, s, size, anchor):
     return x0 - 0.4, y - size * 0.85, x0 + w + 0.4, y + size * 0.3
 
 class Sheet:
+    AUTO = 'basic'
     def __init__(self, kind, title, sub, scale_txt, notes, mat, qty='1'):
-        self.d = dict(kind=kind, title=title, sub=sub, scale=scale_txt, notes=notes, mat=mat, qty=qty, items=[], warn=[], cnt=1, t=None, letter='', views=[])
+        self.d = dict(kind=kind, title=title, sub=sub, scale=scale_txt, notes=notes, mat=mat, qty=qty, items=[], warn=[], cnt=1, t=None, letter='', views=[], snaps=[])
         self.occ = Occ(); self.n = 0
+        self.d['auto'] = Sheet.AUTO
     @property
     def items(self): return self.d['items']
     def id(self): self.n += 1; return self.n
@@ -56,9 +58,9 @@ class Sheet:
         if len(P) < 2: return
         self.items.append(dict(t='pl', p=np.round(P, 3).ravel().tolist(), w=w, c=c, d=dash))
         if occ: self.occ.line(P, 0.25)
-    def add_view(self, box, i0):
+    def add_view(self, box, i0, sc=None):
         """items from i0 on are the drawing of one view: the user can drag it with its dimensions"""
-        k = len(self.d['views']); self.d['views'].append([round(v, 2) for v in box])
+        k = len(self.d['views']); self.d['views'].append([round(v, 2) for v in box] + ([round(sc, 5)] if sc else []))
         for it in self.items[i0:]:
             if it['t'] == 'pl': it['v'] = k
     def tx(self, x, y, s, size=DT, anchor='middle', wt=400, c='#111', rot=0, occ=True):
@@ -70,7 +72,7 @@ class Sheet:
         lo, hi = sorted([A[0], B[0]]); w = tw(s, DT)
         tx = (lo + hi) / 2; ty = yl - 0.9
         if hi - lo < w + 0.8:                                # small: text beside the arrows
-            for cand, dyy in ((hi + 3 + w / 2, 0), (lo - 3 - w / 2, 0), ((lo + hi) / 2, -3.6), (hi + 3 + w / 2, -3.6), (lo - 3 - w / 2, -3.6), (hi + 7 + w, 0), (lo - 7 - w, 0), ((lo + hi) / 2, -7.2), (hi + 3 + w / 2, -7.2), (lo - 3 - w / 2, -7.2)):
+            for cand, dyy in ((hi + 3 + w / 2, 0), (lo - 3 - w / 2, 0), (hi + 7 + w, 0), (lo - 7 - w, 0)):
                 if self.occ.free(*tbox(cand, ty + dyy, s, DT, 'middle')): tx = cand; ty += dyy; break
             else: tx = hi + 3 + w / 2
         self.items.append(dict(t='hd', A=_r(A), B=_r(B), y=round(yl, 3), s=s, tx=round(tx, 3), ty=round(ty, 3), id=self.id()))
@@ -83,8 +85,7 @@ class Sheet:
         rot = hi - lo > w + 2
         it = dict(t='vd', A=_r(A), B=_r(B), x=round(xl, 3), s=s, id=self.id())
         if not rot:
-            for tx_, ty_, an in ((xl - 1.2, (lo + hi) / 2 + 1.05, 'end'), (xl + 1.6, (lo + hi) / 2 + 1.05, 'start'),
-                                 (xl - 1.2, lo - 3.2, 'end'), (xl - 1.2, hi + 4.4, 'end'), (xl + 1.6, lo - 3.2, 'start'), (xl + 1.6, hi + 4.4, 'start')):
+            for tx_, ty_, an in ((xl - 1.2, (lo + hi) / 2 + 1.05, 'end'), (xl + 1.6, (lo + hi) / 2 + 1.05, 'start')):
                 if self.occ.free(*tbox(tx_, ty_, s, DT, an)): break
             it.update(tx=round(tx_, 3), ty=round(ty_, 3), a=an)
         self.items.append(it)
@@ -149,7 +150,12 @@ class PV:
     def P(self, P3): return self.m(self.V.p2(np.atleast_2d(P3)))[0]
     def q(self, q2): return self.m(np.atleast_2d(q2))[0]
     def draw(self, S, hidden=False):
-        i0 = len(S.items); self._draw(S, hidden); S.add_view((self.x, self.y, self.x + self.w, self.y + self.h), i0)
+        i0 = len(S.items); self._draw(S, hidden); S.add_view((self.x, self.y, self.x + self.w, self.y + self.h), i0, self.sc)
+        k = len(S.d['views']) - 1
+        for s in getattr(self.V, 'snaps', []):
+            if s['k'] == 'l': S.d['snaps'].append(dict(v=k, k='l', a=_r(self.q(s['a'])), b=_r(self.q(s['b']))))
+            else: S.d['snaps'].append(dict(v=k, k='c', c=_r(self.q(s['c'])), r=round(s['r'] * self.sc, 3), R=round(s['r'], 3), full=s['full'],
+                                           a=_r(self.q(s['a'])), b=_r(self.q(s['b'])), m=_r(self.q(s['m']))))
     def _draw(self, S, hidden=False):
         for p in self.V.vis: S.pl(self.m(geo.simplify(p, 0.02 / max(self.sc, 0.05))), 0.35)
         for p in self.V.thin: S.pl(self.m(geo.simplify(p, 0.02 / max(self.sc, 0.05))), 0.2, '#333')

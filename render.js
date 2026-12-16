@@ -25,45 +25,36 @@
     const a = [tip[0] - u[0] * z + n[0] * z * .3, tip[1] - u[1] * z + n[1] * z * .3], b = [tip[0] - u[0] * z - n[0] * z * .3, tip[1] - u[1] * z - n[1] * z * .3];
     return `<path d="M${f3(tip[0])},${f3(tip[1])} L${f3(a[0])},${f3(a[1])} L${f3(b[0])},${f3(b[1])} Z" fill="${INK}"/>`;
   }
-  /* dragging a dimension moves only its number; the dimension line stays on the part. A number moved away gets a thin leader. */
-  function tag(x, y, s, a, mx, my, moved) {
-    let o = text(x, y, s, DT, a);
-    if (moved) {
-      const w = tw(s, DT * FS), cx = a === 'end' ? x - w / 2 : (a === 'start' ? x + w / 2 : x), cy = y + 0.8;
-      o = line([cx, cy], [mx, my], 0.13, '#555') + `<circle cx="${f3(mx)}" cy="${f3(my)}" r="0.45" fill="${INK}"/>` + o;
-    }
-    return o;
-  }
+  /* dragging a dimension moves its dimension line (extension lines follow); the number stays on the line */
   function hdim(it, dx, dy) {
-    const A = it.A, B = it.B, yl = it.y; let o = '';
+    const A = it.A, B = it.B, yl = it.y + dy; let o = '';
     for (const p of [A, B]) { const s = yl > p[1] ? 1 : -1; o += line([p[0], p[1] + s * .8], [p[0], yl + s * 1.5]); }
-    const lo = Math.min(A[0], B[0]), hi = Math.max(A[0], B[0]), w = tw(it.s, DT * FS);
-    if (hi - lo > w + 0.8 || hi - lo > 6.5) { o += line([lo, yl], [hi, yl]) + arrow([lo, yl], [-1, 0]) + arrow([hi, yl], [1, 0]); }
-    else { o += line([lo - 4.5, yl], [hi + 4.5, yl]) + arrow([lo, yl], [1, 0]) + arrow([hi, yl], [-1, 0]); }
-    const tx = (it.tx != null ? it.tx : (lo + hi) / 2), ty = (it.ty != null ? it.ty : yl - .9);
-    return o + tag(tx + dx, ty + dy, it.s, 'middle', (lo + hi) / 2, yl, Math.hypot(dx, dy) > 2 || Math.abs(ty - (yl - .9)) > 1);
+    const lo = Math.min(A[0], B[0]), hi = Math.max(A[0], B[0]), w = tw(it.s, DT * FS), fit = hi - lo > w + 0.8;
+    if (fit) o += line([lo, yl], [hi, yl]) + arrow([lo, yl], [-1, 0]) + arrow([hi, yl], [1, 0]);
+    else o += line([lo - 4.5, yl], [hi + 4.5, yl]) + arrow([lo, yl], [1, 0]) + arrow([hi, yl], [-1, 0]);
+    let tx = (lo + hi) / 2;
+    if (!fit) tx = (it.tx != null && Math.abs(it.tx - (lo + hi) / 2) > 0.5) ? it.tx : hi + 3 + w / 2;
+    return o + text(tx, yl - .9, it.s);
   }
   function vdim(it, dx, dy) {
-    const A = it.A, B = it.B, xl = it.x; let o = '';
+    const A = it.A, B = it.B, xl = it.x + dx; let o = '';
     for (const p of [A, B]) { const s = xl > p[0] ? 1 : -1; o += line([p[0] + s * .8, p[1]], [xl + s * 1.5, p[1]]); }
     const lo = Math.min(A[1], B[1]), hi = Math.max(A[1], B[1]), w = tw(it.s, DT * FS);
     if (hi - lo > 6.5) o += line([xl, lo], [xl, hi]) + arrow([xl, lo], [0, -1]) + arrow([xl, hi], [0, 1]);
     else o += line([xl, lo - 4.5], [xl, hi + 4.5]) + arrow([xl, lo], [0, 1]) + arrow([xl, hi], [0, -1]);
-    const moved = Math.hypot(dx, dy) > 2;
-    if (hi - lo > w + 2 && !moved) o += text(xl - .9, (lo + hi) / 2, it.s, DT, 'middle', 400, INK, -90);
-    else if (it.tx != null) o += tag(it.tx + dx, it.ty + dy, it.s, it.a || 'end', xl, (lo + hi) / 2, moved || Math.abs(it.ty - ((lo + hi) / 2 + 1.05)) > 1);
-    else o += tag(xl - 1.2 + dx, (lo + hi) / 2 + 1.05 + dy, it.s, 'end', xl, (lo + hi) / 2, moved);
+    if (hi - lo > w + 2) o += text(xl - .9, (lo + hi) / 2, it.s, DT, 'middle', 400, INK, -90);
+    else { const right = it.a === 'start'; o += text(right ? xl + 1.6 : xl - 1.2, (lo + hi) / 2 + 1.05, it.s, DT, right ? 'start' : 'end'); }
     return o;
   }
   function adim(it, dx, dy) {
     const A = it.A, B = it.B, L = Math.hypot(B[0] - A[0], B[1] - A[1]), d = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], n = [-d[1], d[0]];
-    const off = it.o, s = Math.sign(off) || 1;
+    const off = it.o + dx * n[0] + dy * n[1], s = Math.sign(off) || 1;
     const a = [A[0] + n[0] * off, A[1] + n[1] * off], b = [B[0] + n[0] * off, B[1] + n[1] * off];
     let o = line([A[0] + n[0] * .8 * s, A[1] + n[1] * .8 * s], [a[0] + n[0] * 1.5 * s, a[1] + n[1] * 1.5 * s]) +
       line([B[0] + n[0] * .8 * s, B[1] + n[1] * .8 * s], [b[0] + n[0] * 1.5 * s, b[1] + n[1] * 1.5 * s]) + line(a, b) + arrow(a, [-d[0], -d[1]]) + arrow(b, d);
     let ang = Math.atan2(d[1], d[0]) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
     const m = [(a[0] + b[0]) / 2 + n[0] * s * (s > 0 ? 2.6 : 1), (a[1] + b[1]) / 2 + n[1] * s * (s > 0 ? 2.6 : 1)];
-    return o + (Math.hypot(dx, dy) > 2 ? tag(m[0] + dx, m[1] + dy, it.s, 'middle', (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, true) : text(m[0], m[1], it.s, DT, 'middle', 400, INK, ang));
+    return o + text(m[0], m[1], it.s, DT, 'middle', 400, INK, ang);
   }
   function angle(it, dx, dy) {
     const C = it.C, r = it.r; let a1 = Math.atan2(it.d1[1], it.d1[0]), a2 = Math.atan2(it.d2[1], it.d2[0]);
@@ -122,17 +113,17 @@
     return o;
   }
   function renderSheet(sh, meta, edits) {
-    edits = edits || {}; FS = (meta && meta.fs) || 1;
+    edits = edits || {}; FS = (meta && meta.fs) || 1; const sel = meta && meta.sel != null ? String(meta.sel) : null;
     let o = `<svg xmlns="http://www.w3.org/2000/svg" class="sheet" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fff"/>`;
     const one = it => {
       if (it.t === 'pl') return path(it.p, it.w, it.c, it.d);
       const [dx, dy] = edits[it.id] || [0, 0];
       if (it.t === 'tx') { const t = text(it.x + dx, it.y + dy, it.s, it.z, it.a, it.wt, it.c, it.r); return it.id ? `<g class="ann" data-id="${it.id}">${t}</g>` : t; }
       const fn = { hd: hdim, vd: vdim, ad: adim, an: angle, ld: leader, bl: balloon, tb: table }[it.t];
-      return fn ? `<g class="ann" data-id="${it.id}">${fn(it, dx, dy)}</g>` : '';
+      return fn ? `<g class="ann${sel === String(it.id) ? ' sel' : ''}" data-id="${it.id}">${fn(it, dx, dy)}</g>` : '';
     };
-    const V = sh.views || [], groups = V.map(() => []), rest = [];
-    for (const it of sh.items) (it.v != null && groups[it.v] ? groups[it.v] : rest).push(it);
+    const V = sh.views || [], groups = V.map(() => []), rest = [], del = new Set((edits.del || []).map(String));
+    for (const it of sh.items.concat(edits.add || [])) { if (it.id != null && del.has(String(it.id))) continue; (it.v != null && groups[it.v] ? groups[it.v] : rest).push(it); }
     V.forEach((b, k) => {
       const [vx, vy] = edits['v' + k] || [0, 0];
       o += `<g class="vw" data-v="${k}" transform="translate(${f3(vx)} ${f3(vy)})"><rect class="vhit" x="${f3(b[0])}" y="${f3(b[1])}" width="${f3(b[2] - b[0])}" height="${f3(b[3] - b[1])}" fill="#fff" fill-opacity="0"/>` +
@@ -142,5 +133,5 @@
     FS = 1;
     return o + frame(sh, meta) + '</svg>';
   }
-  G.PPPSM = { renderSheet, tw };
+  G.PPPSM = { renderSheet, tw, fmt: v => { v = Math.round(v * 100) / 100; return Math.abs(v - Math.round(v)) < 0.005 ? String(Math.round(v)) : (Math.abs(v * 10 - Math.round(v * 10)) < 0.05 ? v.toFixed(1) : v.toFixed(2)); } };
 })(typeof self !== 'undefined' ? self : this);

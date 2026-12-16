@@ -30,6 +30,7 @@ def open_step(data, fname):
 def build(opt_json):
     opt = json.loads(opt_json) if isinstance(opt_json, str) else dict(opt_json)
     K = float(opt.get('K', 0.44)); sets = max(1, int(opt.get('sets', 1)))
+    import draw as _d0; _d0.Sheet.AUTO = opt.get('auto', 'basic')
     parts = _S['parts']; out = []; errs = []
     for p in parts:
         if getattr(p, '_K', None) != K: p.prep(K); p._K = K

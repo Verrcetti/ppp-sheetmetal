@@ -66,7 +66,7 @@ ol.how{margin:0;padding-left:22px;font-size:14px;max-width:46em}ol.how li{margin
 #view{position:relative;background:light-dark(#d9d5cc,#0d0f11);overflow:hidden;touch-action:none;cursor:grab}
 #paper{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 #paper svg{display:block;width:1188px;height:840px}
-#paper .ann{cursor:move}#paper .ann:hover{filter:drop-shadow(0 0 1.2px #ff8c00)}#paper .vw{cursor:move}#paper .vw:hover>path{stroke:#b35f00}
+#paper .ann.sel{filter:drop-shadow(0 0 1.5px #1971c2) drop-shadow(0 0 1px #1971c2)}#paper .ann{cursor:move}#paper .ann:hover{filter:drop-shadow(0 0 1.2px #ff8c00)}#paper .vw{cursor:move}#paper .vw:hover>path{stroke:#b35f00}
 #vtools{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;right:10px;pointer-events:none}
 #vtools>*{pointer-events:auto}
 .chip{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:var(--panel);cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:6px}
@@ -123,7 +123,7 @@ ol.how{margin:0;padding-left:22px;font-size:14px;max-width:46em}ol.how li{margin
 <header id="bar">
  <button class="ib" id="back" aria-label="กลับหน้าแรก" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>
  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2b2f34"/><path d="M17.39,14.66 L25.76,19.49 L14.61,25.93 L6.24,21.10 Z" fill="#ff8c00" fill-opacity=".6" stroke="#ff8c00" stroke-width="1.1" stroke-linejoin="round"/><path d="M18.32,16.27 L7.17,22.71 L7.17,11.98 L18.32,5.54 Z" fill="#efe6d4" fill-opacity=".20" stroke="#efe6d4" stroke-width="1.1" stroke-linejoin="round"/><path d="M25.76,20.56 L14.61,27.00 L14.61,25.93 L25.76,19.49 Z" fill="#efe6d4" fill-opacity=".20" stroke="#efe6d4" stroke-width="1.1" stroke-linejoin="round"/><path d="M17.39,5.00 L18.32,5.54 L7.17,11.98 L6.24,11.44 Z" fill="#ff8c00" fill-opacity=".6" stroke="#ff8c00" stroke-width="1.1" stroke-linejoin="round"/><path d="M6.24,22.17 L14.61,27.00 L14.61,25.93 L6.24,21.10 Z" fill="#ff8c00" fill-opacity=".35" stroke="#ff8c00" stroke-width="1.1" stroke-linejoin="round"/><path d="M6.24,22.17 L7.17,22.71 L7.17,11.98 L6.24,11.44 Z" fill="#ff8c00" fill-opacity=".35" stroke="#ff8c00" stroke-width="1.1" stroke-linejoin="round"/><path d="M13.40,12.67 L13.44,12.27 L13.57,11.85 L13.78,11.43 L14.05,11.06 L14.36,10.75 L14.69,10.54 L15.01,10.43 L15.30,10.43 L15.54,10.55 L15.71,10.78 L15.80,11.09 L15.80,11.47 L15.71,11.89 L15.54,12.31 L15.30,12.71 L15.01,13.06 L14.69,13.32 L14.36,13.48 L14.05,13.54 L13.78,13.47 L13.57,13.30 L13.44,13.02 L13.40,12.67 Z" fill="#17191c" stroke="#efe6d4" stroke-width=".8"/><path d="M9.68,14.82 L9.73,14.42 L9.86,13.99 L10.06,13.58 L10.33,13.20 L10.64,12.90 L10.97,12.68 L11.29,12.57 L11.59,12.58 L11.83,12.70 L12.00,12.93 L12.09,13.24 L12.09,13.62 L12.00,14.04 L11.83,14.46 L11.59,14.86 L11.29,15.20 L10.97,15.47 L10.64,15.63 L10.33,15.68 L10.06,15.62 L9.86,15.44 L9.73,15.17 L9.68,14.82 Z" fill="#17191c" stroke="#efe6d4" stroke-width=".8"/><path d="M19.44,15.84 L8.29,22.28" stroke="#e03131" stroke-width="1" stroke-dasharray="2 .8"/></svg>
- <h1 id="ttl">PPP.SheetMetal<span class="ver" id="verb">V 1.5</span></h1>
+ <h1 id="ttl">PPP.SheetMetal<span class="ver" id="verb">V 1.6</span></h1>
  <button class="ib" id="dlBtn" aria-label="ไฟล์ที่บันทึก" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg><span id="dlN" class="dln">0</span></button>
  <button class="ib" id="openBtn2" aria-label="เลือกไฟล์ STEP"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h6l2 2h10v10H3z"/><path d="M12 12v5M9.5 14.5 12 12l2.5 2.5"/></svg></button>
 </header>
@@ -177,7 +177,7 @@ ol.how{margin:0;padding-left:22px;font-size:14px;max-width:46em}ol.how li{margin
 
 <section class="screen" id="job">
  <div id="view"><div id="paper"></div>
-  <div id="vtools"><button class="chip" id="prevS">‹ แผ่นก่อน</button><span id="pgno"></span><button class="chip" id="nextS">แผ่นถัดไป ›</button><button class="chip" id="fit">พอดีจอ</button><button class="chip" id="resetE">คืนตำแหน่งเดิม</button></div>
+  <div id="vtools"><button class="chip" id="prevS">‹ แผ่นก่อน</button><span id="pgno"></span><button class="chip" id="nextS">แผ่นถัดไป ›</button><button class="chip" id="fit">พอดีจอ</button><button class="chip on" id="mMove">✥ เลือก/ย้าย</button><button class="chip" id="mDim">📏 ใส่ไดเมนชั่น</button><button class="chip" id="delE">🗑 ลบที่เลือก</button><button class="chip" id="undoE">↶ ย้อนกลับ</button><button class="chip" id="resetE">คืนค่าแผ่นนี้</button></div>
   <div id="vhint">ลากไดเมนชั่น/ข้อความเพื่อย้าย · ลากพื้นที่ว่างเพื่อเลื่อน · ล้อเมาส์หรือถ่างนิ้วเพื่อซูม</div>
  </div>
  <div id="panel">
@@ -195,11 +195,12 @@ ol.how{margin:0;padding-left:22px;font-size:14px;max-width:46em}ol.how li{margin
   </div>
   <div class="card"><h4>การแสดงผล</h4>
    <div class="fm">
+    <label class="w2">ไดเมนชั่นอัตโนมัติ<select id="autoIn"><option value="basic">พื้นฐาน: ขนาดรวม รู ร่อง R ภาพข้าง</option><option value="full">ครบทุกขอบ (มุม ลบมุม รอยบาก)</option><option value="none">ไม่ใส่ (ใส่เองทั้งหมด)</option></select></label>
     <label class="w2">ขนาดตัวอักษร (ตัวเลขไดเมนชั่น)<select id="fsIn"><option value="2.5">เล็ก 2.5 มม.</option><option value="3" selected>ปกติ 3 มม. (มาตรฐาน)</option><option value="3.5">ใหญ่ 3.5 มม.</option><option value="4">ใหญ่มาก 4 มม.</option></select></label>
     <label>K-factor<input id="kIn" type="number" step="0.01" min="0.2" max="0.5" value="0.44" inputmode="decimal"></label>
     <label class="chk" style="align-self:end"><input type="checkbox" id="hidIn"> แสดงเส้นซ่อน</label>
    </div>
-   <p class="hint">ลากเส้นชิ้นงาน (ภาพหน้า บน ข้าง ภาพคลี่) เพื่อย้ายทั้งภาพพร้อมไดเมนชั่น · ลากตัวเลขไดเมนชั่นเพื่อย้ายเฉพาะตัวเลข (เส้นไดเมนชั่นอยู่ที่เดิม ถ้าย้ายไกลจะมีเส้นชี้กลับให้) · ลากข้อความ/ป้ายเพื่อย้ายทีละตัว · ปุ่ม "คืนตำแหน่งเดิม" ย้อนกลับทั้งแผ่น<br>K-factor ใช้คำนวณขนาดคลี่ (เหล็ก 0.40–0.45 · สแตนเลส 0.45) ยืนยันกับช่างพับ</p>
+   <p class="hint"><b>✥ เลือก/ย้าย</b>: ลากภาพ = ย้ายทั้งภาพพร้อมไดเมนชั่น · ลากไดเมนชั่น = เลื่อนเส้นไดเมนชั่น (ตัวเลขติดเส้น) · แตะเลือกแล้ว <b>🗑 ลบที่เลือก</b> หรือปุ่ม Delete<br><b>📏 ใส่ไดเมนชั่น</b>: แตะขอบ/มุมที่ 1 แล้วขอบ/มุมที่ 2 = ระยะ (ขอบตั้ง → วัดแนวนอน, ขอบนอน → วัดแนวตั้ง, กด Shift = วัดตามแนวเฉียง) · แตะเส้นโค้ง = R · แตะวงกลม = Ø · ↶ ย้อนกลับ (Ctrl+Z)<br>K-factor ใช้คำนวณขนาดคลี่ (เหล็ก 0.40–0.45 · สแตนเลส 0.45) ยืนยันกับช่างพับ</p>
   </div>
   <div class="all"><button class="btn pri" id="pdfBtn">บันทึก PDF (A4)</button><button class="btn" id="dxfBtn">DXF ภาพคลี่ (.zip)</button></div>
   <p class="hint">กด <b>บันทึก PDF</b> แล้วเลือกเครื่องพิมพ์ <b>"บันทึกเป็น PDF"</b> (Save as PDF) · ขนาดกระดาษ A4 แนวนอน ขอบกระดาษ "ไม่มี" · iPhone: กดปุ่มแชร์ในหน้าพิมพ์</p>
@@ -215,7 +216,7 @@ ol.how{margin:0;padding-left:22px;font-size:14px;max-width:46em}ol.how li{margin
 <div id="msg" hidden role="alert"><button id="msgX" aria-label="ปิด">×</button><span id="msgT"></span></div>
 <script src="render.js" charset="utf-8"></script>
 <script>
-const APP_VER='V 1.5';
+const APP_VER='V 1.6';
 const $=id=>document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function showMsg(t,ok){$('msgT').textContent=t;$('msg').hidden=false;$('msg').style.borderColor=ok?'var(--ok)':'';if(ok)setTimeout(()=>$('msg').hidden=true,5000)}
@@ -256,7 +257,7 @@ async function openFile(f){
 async function build(){
  busy('กำลังทำแบบ','ภาพ 3 มุมมอง ไดเมนชั่น ภาพคลี่… (ชิ้นเยอะใช้เวลาสักครู่)');
  try{const opt={K:+$('kIn').value||0.44,hidden:$('hidIn').checked};
-  R=await call({t:'build',opt:JSON.stringify(opt)});busy();
+  opt.auto=$('autoIn').value;R=await call({t:'build',opt:JSON.stringify(opt)});busy();
   if(!R.ok){showMsg(R.error||'ทำแบบไม่ได้');return}
   CUR=Math.min(CUR,R.sheets.length-1);renderPanel();draw(true)
  }catch(e){busy();showMsg('ทำแบบไม่ได้: '+e.message)}}
@@ -267,7 +268,6 @@ function sheetView(s){
  o.qty=whole?sets+' ชุด':String(s.cnt*sets);
  if(mat)o.mat=s.msfx?`${mat} · ${s.msfx}`:(s.kind==='asm'?mat:(s.t?`${mat} หนา ${+(+s.t).toFixed(2)} มม.`:mat));
  return o}
-function svgOf(i){return PPPSM.renderSheet(sheetView(R.sheets[i]),meta(),EDITS[i]||{})}
 function renderPanel(){
  const kt={bent:'ชิ้นพับ',flat:'แผ่นเรียบ',other:'ชิ้นอื่น',tube:'ท่อ',conn:'ข้อต่อ'};
  const first=L=>{let i=R.sheets.findIndex(s=>s.letter===L);if(i<0)i=R.sheets.findIndex(s=>(s.parts||[]).includes(L)&&s.kind==='tubelist');return i};
@@ -277,39 +277,101 @@ function renderPanel(){
  $('warn').innerHTML=W2.length?`<div class="warnbox"><b><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2 1 21h22z" fill="#ffd43b" stroke="#fff" stroke-width="1.2"/><path d="M12 9v5" stroke="#1b1205" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.3" r="1.3" fill="#1b1205"/></svg>ตรวจแบบก่อนส่งช่าง (${WU.length})</b><ul>${WU.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></div>`:'';
  $('errs').textContent=(R.errors||[]).join(' · ')}
 
-/* ---------- sheet viewer: zoom / pan / drag annotations ---------- */
+/* ---------- sheet viewer: zoom / pan / move views & dimensions / manual dimensions ---------- */
 const V={s:1,x:0,y:0};const PX=1188/297;  /* svg css px per mm */
-function draw(refit){const p=$('paper');p.innerHTML=svgOf(CUR);$('pgno').textContent=`แผ่น ${CUR+1} / ${R.sheets.length}`;if(refit)fit();else apply();bindAnn()}
+let MODE='move',SEL=null,PICK=null,HOV=null;const UNDO={};
+function svgOf(i,sel){return PPPSM.renderSheet(sheetView(R.sheets[i]),Object.assign(meta(),{sel:i===CUR?SEL:null}),EDITS[i]||{})}
+function draw(refit){const p=$('paper');p.innerHTML=svgOf(CUR)+'<svg id="ovl" viewBox="0 0 297 210" style="position:absolute;left:0;top:0;width:1188px;height:840px;pointer-events:none"></svg>';$('pgno').textContent=`แผ่น ${CUR+1} / ${R.sheets.length}`;if(refit)fit();else apply();hl()}
 function apply(){$('paper').style.transform=`translate(${V.x}px,${V.y}px) scale(${V.s})`}
 function fit(){const r=$('view').getBoundingClientRect(),top=56;const s=Math.min((r.width-20)/1188,(r.height-top-34)/840);V.s=s;V.x=(r.width-1188*s)/2;V.y=top+(r.height-top-34-840*s)/2;apply()}
 $('fit').onclick=fit;
-$('prevS').onclick=()=>{if(R&&CUR>0){CUR--;draw(true);renderPanel()}};
-$('nextS').onclick=()=>{if(R&&CUR<R.sheets.length-1){CUR++;draw(true);renderPanel()}};
-$('resetE').onclick=()=>{if(!R)return;delete EDITS[CUR];saveEdits();draw()};
+$('prevS').onclick=()=>{if(R&&CUR>0){CUR--;SEL=null;PICK=null;draw(true);renderPanel()}};
+$('nextS').onclick=()=>{if(R&&CUR<R.sheets.length-1){CUR++;SEL=null;PICK=null;draw(true);renderPanel()}};
 function saveEdits(){if(F)LS.set('ed:'+F.file,EDITS)}
+function snapshot(){(UNDO[CUR]=UNDO[CUR]||[]).push(JSON.stringify(EDITS[CUR]||{}));if(UNDO[CUR].length>60)UNDO[CUR].shift()}
+$('undoE').onclick=undo;function undo(){const u=UNDO[CUR];if(!R||!u||!u.length)return;EDITS[CUR]=JSON.parse(u.pop());SEL=null;saveEdits();draw()}
+$('resetE').onclick=()=>{if(!R)return;snapshot();delete EDITS[CUR];SEL=null;saveEdits();draw()};
+function setMode(m){MODE=m;PICK=null;HOV=null;$('mMove').classList.toggle('on',m==='move');$('mDim').classList.toggle('on',m==='dim');
+ $('vhint').textContent=m==='dim'?'ใส่ไดเมนชั่น: แตะขอบ/จุดที่ 1 แล้วขอบ/จุดที่ 2 (กด Shift = วัดตามแนวเฉียง) · แตะเส้นโค้ง = R · แตะวงกลม = Ø · Esc = ยกเลิก'
+  :'ลากภาพเพื่อย้ายทั้งภาพ · ลากไดเมนชั่นเพื่อเลื่อนเส้นไดเมนชั่น · แตะเลือกแล้วกด "ลบที่เลือก" (Delete) · ลากพื้นที่ว่างเพื่อเลื่อน';hl()}
+$('mMove').onclick=()=>setMode('move');$('mDim').onclick=()=>setMode('dim');
+$('delE').onclick=delSel;
+function delSel(){if(!R||SEL==null)return;snapshot();const E=EDITS[CUR]=EDITS[CUR]||{};const id=String(SEL);
+ if(id.startsWith('m'))E.add=(E.add||[]).filter(q=>String(q.id)!==id);else{E.del=E.del||[];if(!E.del.includes(id))E.del.push(id)}
+ SEL=null;saveEdits();draw()}
+window.addEventListener('keydown',e=>{if(!R||!$('job').classList.contains('on')||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;
+ if(e.key==='Delete'||e.key==='Backspace'){if(SEL!=null){e.preventDefault();delSel()}}
+ else if(e.key==='Escape'){PICK=null;SEL=null;draw()}
+ else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}});
+/* geometry helpers (sheet mm) */
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function foot(p,a,b){const d=[b[0]-a[0],b[1]-a[1]],L=d[0]*d[0]+d[1]*d[1]||1;let t=((p[0]-a[0])*d[0]+(p[1]-a[1])*d[1])/L;t=Math.max(0,Math.min(1,t));return[a[0]+d[0]*t,a[1]+d[1]*t]}
+function mm(e){const sv=$('paper').querySelector('svg.sheet');const r=sv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*297,(e.clientY-r.top)/r.height*210]}
+function snapAt(p){const S=R.sheets[CUR].snaps||[],ed=EDITS[CUR]||{},tol=12/(V.s*PX);let best=null;
+ const cand=(o,d)=>{if(d<tol&&(!best||d<best.d))best=Object.assign(o,{d})};
+ for(const s of S){const off=ed['v'+s.v]||[0,0],t=q=>[q[0]+off[0],q[1]+off[1]];
+  if(s.k==='l'){const a=t(s.a),b=t(s.b);cand({type:'pt',p:a,v:s.v},dist(p,a)*0.5);cand({type:'pt',p:b,v:s.v},dist(p,b)*0.5);const f=foot(p,a,b);cand({type:'line',a,b,p:f,v:s.v},dist(p,f))}
+  else{const c=t(s.c);cand({type:'pt',p:c,v:s.v},dist(p,c)*0.5);const f=dist(p,c)||1,q=[c[0]+(p[0]-c[0])/f*s.r,c[1]+(p[1]-c[1])/f*s.r];cand({type:'circ',c,r:s.r,R:s.R,full:s.full,v:s.v,p:q},Math.abs(dist(p,c)-s.r))}}
+ return best}
+function hl(){const o=$('ovl');if(!o)return;let g='';const pen=(x,c)=>{
+  if(x.type==='pt')g+=`<circle cx="${x.p[0]}" cy="${x.p[1]}" r="1.2" fill="none" stroke="${c}" stroke-width="0.5"/>`;
+  else if(x.type==='line')g+=`<path d="M${x.a[0]},${x.a[1]} L${x.b[0]},${x.b[1]}" stroke="${c}" stroke-width="0.8" stroke-opacity=".7"/>`;
+  else g+=`<circle cx="${x.c[0]}" cy="${x.c[1]}" r="${x.r}" fill="none" stroke="${c}" stroke-width="0.8" stroke-opacity=".7"/>`};
+ if(MODE==='dim'){if(HOV)pen(HOV,'#ff8c00');if(PICK)pen(PICK,'#1971c2')}o.innerHTML=g}
+function addItem(it){snapshot();const E=EDITS[CUR]=EDITS[CUR]||{};it.id='m'+Date.now().toString(36)+Math.floor(Math.random()*99);(E.add=E.add||[]).push(it);saveEdits();draw()}
+function dimClick(p,shift){const h=snapAt(p);if(!h)return;
+ const vw=R.sheets[CUR].views[h.v]||[],sc=vw[4]||1,off=(EDITS[CUR]||{})['v'+h.v]||[0,0],un=q=>[+(q[0]-off[0]).toFixed(3),+(q[1]-off[1]).toFixed(3)],f=PPPSM.fmt;
+ if(!PICK&&h.type==='circ'){const c=h.c,d=[p[0]-c[0],p[1]-c[1]],L=Math.hypot(d[0],d[1])||1,u=[d[0]/L,d[1]/L],A=[c[0]+u[0]*h.r,c[1]+u[1]*h.r],B=[A[0]+u[0]*7,A[1]+u[1]*7];
+  addItem({t:'ld',A:un(A),B:un(B),s:[h.full?'Ø'+f(2*h.R):'R'+f(h.R)],a:u[0]>=0?'start':'end',z:2.8,v:h.v});return}
+ if(!PICK){PICK=h;hl();return}
+ if(PICK.v!==h.v){showMsg('เลือกจุดที่สองในภาพเดียวกัน');PICK=null;hl();return}
+ const a=PICK,b=h;PICK=null;const kind=l=>{if(l.type!=='line')return null;const dx=Math.abs(l.b[0]-l.a[0]),dy=Math.abs(l.b[1]-l.a[1]);return dx<0.02*(dx+dy)?'v':(dy<0.02*(dx+dy)?'h':'o')};
+ const P1=a.type==='line'?a.p:(a.type==='circ'?a.c:a.p),P2=b.type==='line'?b.p:(b.type==='circ'?b.c:b.p);
+ let mode=shift?'a':null;const ka=kind(a),kb=kind(b);
+ if(!mode){if(ka==='v'||kb==='v')mode='h';else if(ka==='h'||kb==='h')mode='v';else mode=Math.abs(P2[0]-P1[0])>=Math.abs(P2[1]-P1[1])?'h':'v'}
+ let X1=P1,X2=P2;
+ if(ka==='o'&&kb==='o'&&!shift){const d1=[a.b[0]-a.a[0],a.b[1]-a.a[1]],d2=[b.b[0]-b.a[0],b.b[1]-b.a[1]];if(Math.abs(d1[0]*d2[1]-d1[1]*d2[0])<0.01*Math.hypot(...d1)*Math.hypot(...d2)){mode='a';X2=foot(P1,b.a,b.b)}}
+ if(a.type==='line'&&mode==='h'&&ka==='v')X1=[a.a[0],P2[1]];if(b.type==='line'&&mode==='h'&&kb==='v')X2=[b.a[0],P1[1]];
+ if(a.type==='line'&&mode==='v'&&ka==='h')X1=[P2[0],a.a[1]];if(b.type==='line'&&mode==='v'&&kb==='h')X2=[P1[0],b.a[1]];
+ const box=vw.slice(0,4).map((q,i)=>q+off[i%2]);
+ if(mode==='h'){const val=Math.abs(X2[0]-X1[0])/sc;if(val<0.01)return;const yl=Math.min(X1[1],X2[1],box[1])-7;addItem({t:'hd',A:un(X1),B:un(X2),y:+(yl-off[1]).toFixed(3),s:f(val),v:a.v})}
+ else if(mode==='v'){const val=Math.abs(X2[1]-X1[1])/sc;if(val<0.01)return;const xl=Math.max(X1[0],X2[0],box[2])+7;addItem({t:'vd',A:un(X1),B:un(X2),x:+(xl-off[0]).toFixed(3),s:f(val),v:a.v})}
+ else{const val=dist(X1,X2)/sc;if(val<0.01)return;addItem({t:'ad',A:un(X1),B:un(X2),o:7,s:f(val),v:a.v})}}
 const view=$('view');const ptrs=new Map();let drag=null,pinch=null;
 view.addEventListener('wheel',e=>{e.preventDefault();const r=view.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,k=Math.exp(-e.deltaY*0.0015),ns=Math.min(12,Math.max(.15,V.s*k));V.x=mx-(mx-V.x)*ns/V.s;V.y=my-(my-V.y)*ns/V.s;V.s=ns;apply()},{passive:false});
 view.addEventListener('pointerdown',e=>{if(e.target.closest('#vtools'))return;view.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
  if(ptrs.size===2){drag=null;const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:V.s,x:V.x,y:V.y,cx:(a[0]+b[0])/2,cy:(a[1]+b[1])/2};return}
+ if(MODE==='dim'){drag={pan:true,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y,click:mm(e),shift:e.shiftKey};return}
  const g=e.target.closest('.ann'),vw=g?null:e.target.closest('.vw');
- if(g)drag={ann:g.dataset.id,x:e.clientX,y:e.clientY,base:(EDITS[CUR]||{})[g.dataset.id]||[0,0]};
- else if(vw){const k='v'+vw.dataset.v;drag={ann:k,x:e.clientX,y:e.clientY,base:(EDITS[CUR]||{})[k]||[0,0]}}
- else drag={pan:true,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y}});
-view.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+ if(g){SEL=g.dataset.id;drag={ann:g.dataset.id,x:e.clientX,y:e.clientY,base:(EDITS[CUR]||{})[g.dataset.id]||[0,0],sel:true}}
+ else if(vw){SEL=null;const k='v'+vw.dataset.v;drag={ann:k,x:e.clientX,y:e.clientY,base:(EDITS[CUR]||{})[k]||[0,0]}}
+ else{if(SEL!=null){SEL=null;draw()}drag={pan:true,x:e.clientX,y:e.clientY,vx:V.x,vy:V.y}}});
+view.addEventListener('pointermove',e=>{
+ if(!ptrs.has(e.pointerId)){if(MODE==='dim'&&R&&e.pointerType==='mouse'){HOV=snapAt(mm(e));hl()}return}
+ ptrs.set(e.pointerId,[e.clientX,e.clientY]);
  if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),r=view.getBoundingClientRect(),cx=pinch.cx-r.left,cy=pinch.cy-r.top,ns=Math.min(12,Math.max(.15,pinch.s*d/pinch.d));V.x=cx-(cx-pinch.x)*ns/pinch.s;V.y=cy-(cy-pinch.y)*ns/pinch.s;V.s=ns;apply();return}
  if(!drag)return;
- if(drag.pan){V.x=drag.vx+e.clientX-drag.x;V.y=drag.vy+e.clientY-drag.y;apply();return}
+ if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>4)drag.moving=true;
+ if(drag.pan){if(drag.moving){V.x=drag.vx+e.clientX-drag.x;V.y=drag.vy+e.clientY-drag.y;apply()}return}
+ if(!drag.moving)return;
+ if(!drag.moved){snapshot();drag.moved=true}
  const k=1/(V.s*PX),dx=(e.clientX-drag.x)*k,dy=(e.clientY-drag.y)*k;
- (EDITS[CUR]=EDITS[CUR]||{})[drag.ann]=[+(drag.base[0]+dx).toFixed(2),+(drag.base[1]+dy).toFixed(2)];drag.moved=true;
- if(!drag.raf)drag.raf=requestAnimationFrame(()=>{if(drag)drag.raf=0;$('paper').innerHTML=svgOf(CUR)})});
-function endPtr(e){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(drag&&drag.moved){saveEdits();draw()}drag=null}
+ (EDITS[CUR]=EDITS[CUR]||{})[drag.ann]=[+(drag.base[0]+dx).toFixed(2),+(drag.base[1]+dy).toFixed(2)];
+ if(!drag.raf)drag.raf=requestAnimationFrame(()=>{if(drag)drag.raf=0;draw()})});
+function endPtr(e){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;
+ if(drag&&MODE==='dim'&&drag.click&&!drag.moving&&e.type==='pointerup')dimClick(drag.click,drag.shift);
+ else if(drag&&drag.moved)saveEdits();
+ if(drag&&(drag.moved||drag.sel))draw();drag=null}
 view.addEventListener('pointerup',endPtr);view.addEventListener('pointercancel',endPtr);
-function bindAnn(){}
 window.addEventListener('resize',()=>{if(R)fit()});
 $('fsIn').addEventListener('change',()=>{LS.set('fs',+$('fsIn').value);if(R)draw()});
 ['jobIn','matIn','setsIn','dateIn'].forEach(id=>$(id).addEventListener('input',()=>{if(!F)return;LS.set('mat',$('matIn').value);LS.set('job:'+F.file,$('jobIn').value);LS.set('sets:'+F.file,$('setsIn').value);if(R)draw()}));
 $('kIn').addEventListener('change',()=>{LS.set('K',+$('kIn').value||0.44);if(F)build()});
 $('hidIn').addEventListener('change',()=>{if(F)build()});
+$('autoIn').value=LS.get('auto','basic');
+$('autoIn').addEventListener('change',()=>{LS.set('auto',$('autoIn').value);if(!F)return;
+ /* dimension ids change with the level: keep moved views and hand-made dimensions, drop the rest */
+ for(const k in EDITS){const E=EDITS[k],n={};for(const q in E)if(q==='add'||/^v\d+$/.test(q))n[q]=E[q];EDITS[k]=n}saveEdits();build()});
 
 /* ---------- save ---------- */
 const SAVED=[];
@@ -318,7 +380,7 @@ const IS_WIN=/Windows/.test(navigator.userAgent);
 function dlRender(){$('dlList').innerHTML=SAVED.length?SAVED.map(x=>`<li><b>${esc(x.name)}</b><small>${esc(x.where)} · ${x.t.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}</small>${IS_WIN&&x.where.startsWith('โฟลเดอร์ดาวน์โหลด')?`<a class="btn ofb" href="pppfolder:${encodeURIComponent(x.name)}">📂 เปิดโฟลเดอร์</a>`:''}</li>`).join(''):'<li><small>ยังไม่ได้บันทึกไฟล์</small></li>'}
 $('dlBtn').onclick=()=>{$('dlPanel').hidden=!$('dlPanel').hidden;dlRender()};$('dlX').onclick=()=>$('dlPanel').hidden=true;
 function baseName(){return (($('jobIn').value.trim()||F.name).replace(/[\\/:*?"<>|]/g,'_'))+' - Drawing A4'}
-$('pdfBtn').onclick=async()=>{if(!R)return;
+$('pdfBtn').onclick=async()=>{if(!R)return;SEL=null;PICK=null;
  if(document.fonts)await document.fonts.ready;
  $('printArea').innerHTML=R.sheets.map((s,i)=>svgOf(i)).join('');
  const t0=document.title;document.title=baseName();

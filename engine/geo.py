@@ -241,13 +241,14 @@ class View:
             for dx in (0, 1, 2):
                 mn = np.minimum(mn, P[dy:dy + ny, dx:dx + nx])
         self.bmin = mn
-        self.vis, self.thin, self.hid = [], [], []
+        self.vis, self.thin, self.hid = [], [], []; self.snaps = []
         vw = R.T @ self.v                                  # view direction in world coords
         for b in bodies:
             for eid, e in b.E.items():
                 k = b.edge_kind(eid)
                 if k == 'seam': continue
-                self._add(e['pts'] @ R.T - o, thin=(k == 'tangent'), hidden=hidden)
+                fr = self._add(e['pts'] @ R.T - o, thin=(k == 'tangent'), hidden=hidden)
+                if fr > 0.5 and k != 'tangent': self._snap(e, R, o)
             for P in b.silhouettes(vw, h * 2):
                 self._add(P @ R.T - o, thin=False, hidden=hidden)
 
@@ -260,6 +261,18 @@ class View:
         iy = np.clip(((a[:, 1] - self.lo[1]) / self.px).astype(int), 0, self.ny - 1)
         return d >= self.bmin[iy, ix] - max(0.08, 1.2 * self.px)
 
+    def _snap(self, e, R, o):
+        """pickable entity for the manual dimension tool: straight edge, or circle/arc seen face-on"""
+        info = e['info']; P = e['pts'] @ R.T - o
+        if info[0] == 'line':
+            a, b = self.p2(P[[0, -1]])
+            if np.linalg.norm(b - a) > 0.2: self.snaps.append(dict(k='l', a=a, b=b))
+        elif info[0] == 'arc':
+            ax = R @ info[4]
+            if abs(ax @ self.v) > 0.999:
+                c = self.p2((R @ info[1] - o)[None])[0]; q = self.p2(P)
+                full = np.linalg.norm(P[0] - P[-1]) < 1e-6
+                self.snaps.append(dict(k='c', c=c, r=float(info[5]), full=bool(full), a=q[0], b=q[-1], m=q[len(q) // 2]))
     def _add(self, P, thin=False, hidden=False):
         P = _densify(P, self.px * 1.5)
         m = self.visible(P); q = self.p2(P)
@@ -269,6 +282,7 @@ class View:
         if hidden:
             for i, j in _runs(~m):
                 if j - i >= 2: self.hid.append(q[max(0, i - 1):j + 1])
+        return float(m.mean()) if len(m) else 0.0
 
 def _densify(P, step):
     P = np.asarray(P, float)

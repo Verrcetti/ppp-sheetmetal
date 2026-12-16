@@ -94,6 +94,11 @@ def formed_sheet(p, opt, sets):
 
 def _dims(S, pv, feats, xs, ys, xtotal=True, ychain=True, xchain=True, callout=(1, -1), ytotal=False):
     from draw import chains
+    mode = S.d.get('auto', 'basic')
+    if mode == 'none': return
+    if mode == 'basic': feats = [f for f in feats if f['k'] not in ('kx', 'ky', 'ang', 'cham')]
+    if not any(f['k'] in ('hole', 'slot', 'rect') for f in feats) and mode == 'basic':
+        ychain = ychain and ytotal
     V = pv.V; lo, hi = V.lo + 2 * V.px, V.hi - 2 * V.px
     P = lambda a, b: pv.q((a, b))
     cx = chains(feats, 0, lo[0], hi[0], S.d.get('t_')) if xchain else [lo[0], hi[0]]
@@ -151,7 +156,7 @@ def _shape_callouts(S, pv, feats):
         S.leader(A, ('ลบมุม ' + txt) + (f' ×{len(L)}' if len(L) > 1 else ''), prefer=(1 if nv[0] >= 0 else -1, -1 if nv[1] >= 0 else 1), rmin=5)
 
 def side_dims(S, ps, prof, t):
-    if not prof:
+    if not prof or S.d.get('auto') == 'none':
         return
     lo = ps.V.lo; hi = ps.V.hi
     below = above = left = right = 0
