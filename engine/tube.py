@@ -141,6 +141,7 @@ def frame_sheets(parts, allb, opt, sets):
     for p in tubes + conns:
         b = next((b for b, c in inst if b.sid == p.b.sid), p.b)
         q = geo.anchor(V, b, (R, o), taken, mind=12 / pv.sc); taken.append(q); A = pv.q(q)
+        dv = A - np.array([pv.x + pv.w / 2, pv.y + pv.h / 2]); dv = dv / (np.linalg.norm(dv) or 1)
         Cc = None
         for k in range(14):
             for rot in (0, 25, -25, 50, -50, 80, -80, 120, -120, 180):
