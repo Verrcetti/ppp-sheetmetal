@@ -25,34 +25,45 @@
     const a = [tip[0] - u[0] * z + n[0] * z * .3, tip[1] - u[1] * z + n[1] * z * .3], b = [tip[0] - u[0] * z - n[0] * z * .3, tip[1] - u[1] * z - n[1] * z * .3];
     return `<path d="M${f3(tip[0])},${f3(tip[1])} L${f3(a[0])},${f3(a[1])} L${f3(b[0])},${f3(b[1])} Z" fill="${INK}"/>`;
   }
+  /* dragging a dimension moves only its number; the dimension line stays on the part. A number moved away gets a thin leader. */
+  function tag(x, y, s, a, mx, my, moved) {
+    let o = text(x, y, s, DT, a);
+    if (moved) {
+      const w = tw(s, DT * FS), cx = a === 'end' ? x - w / 2 : (a === 'start' ? x + w / 2 : x), cy = y + 0.8;
+      o = line([cx, cy], [mx, my], 0.13, '#555') + `<circle cx="${f3(mx)}" cy="${f3(my)}" r="0.45" fill="${INK}"/>` + o;
+    }
+    return o;
+  }
   function hdim(it, dx, dy) {
-    const A = it.A, B = it.B, yl = it.y + dy; let o = '';
+    const A = it.A, B = it.B, yl = it.y; let o = '';
     for (const p of [A, B]) { const s = yl > p[1] ? 1 : -1; o += line([p[0], p[1] + s * .8], [p[0], yl + s * 1.5]); }
     const lo = Math.min(A[0], B[0]), hi = Math.max(A[0], B[0]), w = tw(it.s, DT * FS);
-    if (hi - lo > w + 2) { o += line([lo, yl], [hi, yl]) + arrow([lo, yl], [-1, 0]) + arrow([hi, yl], [1, 0]); }
+    if (hi - lo > w + 0.8 || hi - lo > 6.5) { o += line([lo, yl], [hi, yl]) + arrow([lo, yl], [-1, 0]) + arrow([hi, yl], [1, 0]); }
     else { o += line([lo - 4.5, yl], [hi + 4.5, yl]) + arrow([lo, yl], [1, 0]) + arrow([hi, yl], [-1, 0]); }
-    return o + text((it.tx != null ? it.tx : (lo + hi) / 2) + dx, (it.ty != null ? it.ty + dy : yl - .9), it.s);
+    const tx = (it.tx != null ? it.tx : (lo + hi) / 2), ty = (it.ty != null ? it.ty : yl - .9);
+    return o + tag(tx + dx, ty + dy, it.s, 'middle', (lo + hi) / 2, yl, Math.hypot(dx, dy) > 2 || Math.abs(ty - (yl - .9)) > 1);
   }
   function vdim(it, dx, dy) {
-    const A = it.A, B = it.B, xl = it.x + dx; let o = '';
+    const A = it.A, B = it.B, xl = it.x; let o = '';
     for (const p of [A, B]) { const s = xl > p[0] ? 1 : -1; o += line([p[0] + s * .8, p[1]], [xl + s * 1.5, p[1]]); }
     const lo = Math.min(A[1], B[1]), hi = Math.max(A[1], B[1]), w = tw(it.s, DT * FS);
     if (hi - lo > 6.5) o += line([xl, lo], [xl, hi]) + arrow([xl, lo], [0, -1]) + arrow([xl, hi], [0, 1]);
     else o += line([xl, lo - 4.5], [xl, hi + 4.5]) + arrow([xl, lo], [0, 1]) + arrow([xl, hi], [0, -1]);
-    if (hi - lo > w + 2) o += text(xl - .9, (lo + hi) / 2 + dy, it.s, DT, 'middle', 400, INK, -90);
-    else if (it.tx != null) o += text(it.tx + dx, it.ty + dy, it.s, DT, it.a || 'end');
-    else o += text(xl - 1.2, (lo + hi) / 2 + 1.05 + dy, it.s, DT, 'end');
+    const moved = Math.hypot(dx, dy) > 2;
+    if (hi - lo > w + 2 && !moved) o += text(xl - .9, (lo + hi) / 2, it.s, DT, 'middle', 400, INK, -90);
+    else if (it.tx != null) o += tag(it.tx + dx, it.ty + dy, it.s, it.a || 'end', xl, (lo + hi) / 2, moved || Math.abs(it.ty - ((lo + hi) / 2 + 1.05)) > 1);
+    else o += tag(xl - 1.2 + dx, (lo + hi) / 2 + 1.05 + dy, it.s, 'end', xl, (lo + hi) / 2, moved);
     return o;
   }
   function adim(it, dx, dy) {
     const A = it.A, B = it.B, L = Math.hypot(B[0] - A[0], B[1] - A[1]), d = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], n = [-d[1], d[0]];
-    const off = it.o + dx * n[0] + dy * n[1], s = Math.sign(off) || 1;
+    const off = it.o, s = Math.sign(off) || 1;
     const a = [A[0] + n[0] * off, A[1] + n[1] * off], b = [B[0] + n[0] * off, B[1] + n[1] * off];
     let o = line([A[0] + n[0] * .8 * s, A[1] + n[1] * .8 * s], [a[0] + n[0] * 1.5 * s, a[1] + n[1] * 1.5 * s]) +
       line([B[0] + n[0] * .8 * s, B[1] + n[1] * .8 * s], [b[0] + n[0] * 1.5 * s, b[1] + n[1] * 1.5 * s]) + line(a, b) + arrow(a, [-d[0], -d[1]]) + arrow(b, d);
     let ang = Math.atan2(d[1], d[0]) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
     const m = [(a[0] + b[0]) / 2 + n[0] * s * (s > 0 ? 2.6 : 1), (a[1] + b[1]) / 2 + n[1] * s * (s > 0 ? 2.6 : 1)];
-    return o + text(m[0], m[1], it.s, DT, 'middle', 400, INK, ang);
+    return o + (Math.hypot(dx, dy) > 2 ? tag(m[0] + dx, m[1] + dy, it.s, 'middle', (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, true) : text(m[0], m[1], it.s, DT, 'middle', 400, INK, ang));
   }
   function angle(it, dx, dy) {
     const C = it.C, r = it.r; let a1 = Math.atan2(it.d1[1], it.d1[0]), a2 = Math.atan2(it.d2[1], it.d2[0]);
