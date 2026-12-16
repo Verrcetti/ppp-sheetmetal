@@ -6,6 +6,16 @@ from draw import Sheet, PV, pick_scale, dim_view, fmt, tw, dfm, hole_text, group
 GEN = 'ไม่ระบุพิกัด: ตัด ±0.2 · พับ ±0.5 · มุม ±1° · รู +0.1/−0'
 DEBURR = 'ลบคมทุกขอบและทุกรู · ผิว/สี: ระบุตามงาน'
 
+from draw import SCALES
+
+def _scale(S_key, fit, opt):
+    """user's scale for this sheet (if chosen) else the largest standard scale that fits"""
+    auto = pick_scale(fit)
+    want = (opt.get('scales') or {}).get(S_key)
+    for sc, txt in SCALES:
+        if txt == want: return sc, txt, auto[1]
+    return auto[0], auto[1], auto[1]
+
 class Part:
     def __init__(self, M, sb, b):
         self.M, self.sb, self.b = M, sb, b; self.views = {}; self.count = 1; self.names = [b.name] if b.name and b.name.upper() != 'NONE' else []
@@ -65,11 +75,11 @@ def formed_sheet(p, opt, sets):
     X, Y, Z = b.ext
     yT = 24; xL = 22
     fit = lambda s: (xL + s * X + 32 + s * Y + 26 <= AREA[2]) and (yT + s * Z + 30 + s * Y + 26 <= AREA[3])
-    sc, stxt = pick_scale(fit)
+    sc, stxt, sauto = _scale(f'{p.letter}:formed', fit, opt)
     warn = dfm(b, p.feats.get('top', []) + p.feats.get('front', []), p.prof)
     notes = ['ระยะพับวัดถึงจุดตัดเสมือนของผิวนอก (virtual sharp)', GEN, DEBURR] + ['⚠ ' + w for w in warn]
     S = Sheet('formed', f'ชิ้น {p.letter} · ภาพหลังพับ', (', '.join(dict.fromkeys(p.names)) or p.letter)[:40], stxt, notes[:8], p.mat(opt), str(p.count * sets))
-    S.d['warn'] = warn; S.d['t_'] = t
+    S.d['warn'] = warn; S.d['t_'] = t; S.d.update(key=f'{p.letter}:formed', sauto=sauto)
     pf = PV(FV, xL, yT, sc); pt = PV(TV, xL, yT + pf.h + 30, sc)
     ps = PV(SV, xL + pf.w + 32, yT, sc)
     for v in (pf, pt, ps): v.draw(S, opt.get('hidden')); S.occ.rect(v.x, v.y, v.x + v.w, v.y + v.h)
@@ -206,21 +216,34 @@ def _iso(S, p, x0, y0, w, h, bodies=None, balloons=None):
 def flat_sheet(p, opt, sets):
     fp = p.flat; t = p.b.t; K = fp['K']
     Wf, Hf = fp['size']
-    fit = lambda s: (28 + s * Wf + 60 <= 205) and (22 + s * Hf + 24 <= AREA[3])
-    sc, stxt = pick_scale(fit)
+    fp['feats'].sort(key=lambda f: (round(float(f['c'][1]), 1), float(f['c'][0])))
+    tags = _tags(fp['feats'], p)
+    rows = []
+    for f, tg in zip(fp['feats'], tags):
+        typ = {'hole': 'ทะลุ', 'slot': 'ร่อง ทะลุ', 'rect': 'ช่อง ทะลุ', 'cut': 'ช่องเจาะ (DXF)'}[f['k']]
+        size = {'hole': lambda: f"Ø{fmt(f['d'])}", 'slot': lambda: f"{fmt(f['L'])} × {fmt(f['w'])}", 'rect': lambda: f"{fmt(f['L'])} × {fmt(f['w'])}", 'cut': lambda: '—'}[f['k']]()
+        if tg.startswith('K'): typ = f"CSK Ø{fmt(f['csk']['D'])}×{f['csk']['ang']}°"
+        rows.append([tg, fmt(f['c'][0]), fmt(f['c'][1]), size, typ])
+    rows.sort(key=lambda r: (r[0][0], int(r[0][1:]) if r[0][1:].isdigit() else 0))
+    nb = len(fp['bends'])
+    th = max((len(rows) + 1) * 5.2 if rows else 0, (nb + 1) * 5.2) + 8
+    fitR = lambda s: (28 + s * Wf + 60 <= 205) and (22 + s * Hf + 24 <= AREA[3])
+    fitB = lambda s: (30 + s * Wf + 48 <= AREA[2]) and (22 + s * Hf + 26 + th <= AREA[3])
+    sR = pick_scale(fitR)[0]; sB = pick_scale(fitB)[0]
+    below = sB > sR
+    sc, stxt, sauto = _scale(f'{p.letter}:flat', fitB if below else fitR, opt)
     radii = sorted({round(bd['rin'], 2) for bd in fp['bends']})
     notes = ['ภาพคลี่ใช้อ้างอิง ยึดขนาดหลังพับเป็นหลัก · ช่างพับปรับระยะคลี่ตามเครื่องได้',
              f"คลี่จาก K = {K} · R ใน {' / '.join(fmt(r) for r in radii)} · หนา {fmt(t)}",
              'ตำแหน่งรูวัดจากมุมล่างซ้าย (0,0) ของแผ่นคลี่', 'ตัดเลเซอร์จากไฟล์ DXF ภาพคลี่']
     if any(not bd['ok'] for bd in fp['bends']): notes.append('⚠ รัศมีพับในโมเดลไม่สัมพันธ์ — ใช้ R ใน + ความหนาคำนวณ')
     S = Sheet('flat', f'ชิ้น {p.letter} · ภาพคลี่ + ตารางรู', (', '.join(dict.fromkeys(p.names)) or p.letter)[:40], stxt, notes, p.mat(opt), str(p.count * sets))
+    S.d.update(key=f'{p.letter}:flat', sauto=sauto)
     ox = 30; oy = 22 + Hf * sc
     q = lambda x, y: np.array([ox + x * sc, oy - y * sc])
     i0 = len(S.items)
     for L in fp['loops']: S.pl(np.c_[ox + L[:, 0] * sc, oy - L[:, 1] * sc], 0.35)
     # labels for holes
-    fp['feats'].sort(key=lambda f: (round(float(f['c'][1]), 1), float(f['c'][0])))
-    tags = _tags(fp['feats'], p)
     for f, tg in zip(fp['feats'], tags):
         c = q(*f['c'])
         if f['k'] == 'hole':
@@ -244,21 +267,16 @@ def flat_sheet(p, opt, sets):
         for a, c in zip(ys[:-1], ys[1:]): S.vdim(q(0, a), q(0, c), ox - 6, fmt(c - a), paren=True)
     S.vdim(q(0, 0), q(0, Hf), ox - 6 - (8 if len(ys) > 2 else 0), fmt(Hf), paren=True)
     S.tx(ox + Wf * sc / 2, oy + 18, 'ภาพคลี่ — อ้างอิง · มองจากด้านในของมุมพับ', VT, wt=600)
-    # tables
-    tx = max(ox + Wf * sc + 40, 196); tx = min(tx, 206)
-    rows = []
-    for f, tg in zip(fp['feats'], tags):
-        typ = {'hole': 'ทะลุ', 'slot': 'ร่อง ทะลุ', 'rect': 'ช่อง ทะลุ', 'cut': 'ช่องเจาะ (DXF)'}[f['k']]
-        size = {'hole': lambda: f"Ø{fmt(f['d'])}", 'slot': lambda: f"{fmt(f['L'])} × {fmt(f['w'])}", 'rect': lambda: f"{fmt(f['L'])} × {fmt(f['w'])}", 'cut': lambda: '—'}[f['k']]()
-        if tg.startswith('K'): typ = f"CSK Ø{fmt(f['csk']['D'])}×{f['csk']['ang']}°"
-        rows.append([tg, fmt(f['c'][0]), fmt(f['c'][1]), size, typ])
-    rows.sort(key=lambda r: (r[0][0], int(r[0][1:]) if r[0][1:].isdigit() else 0))
-    y = 21
+    # tables: to the right, or under the flat when that gives a bigger scale
+    if below: tx = 30; y = oy + 28
+    else: tx = max(ox + Wf * sc + 40, 196); tx = min(tx, 206); y = 21
     if rows:
         S.tx(tx, y - 2.5, 'ตารางรู (วัดจาก 0,0 มุมล่างซ้าย)', 3.2, 'start', 600)
-        maxr = int((AREA[3] - 40 - y) / 5.2)
-        y = S.table(tx, y, [['รู', 9], ['X', 13], ['Y', 13], ['ขนาด', 16], ['ชนิด', 26]], rows[:maxr]) + 8
+        maxr = max(1, int((AREA[3] - (8 if below else 40) - y) / 5.2) - 1)
+        yb = S.table(tx, y, [['รู', 9], ['X', 13], ['Y', 13], ['ขนาด', 16], ['ชนิด', 26]], rows[:maxr]) + 8
         if len(rows) > maxr: S.d['warn'].append(f'รูมากเกินตาราง ({len(rows)} รู) — ดูตำแหน่งใน DXF')
+        if below: tx = 30 + 77 + 10
+        else: y = yb
     S.tx(tx, y - 2.5, 'ตารางพับ', 3.2, 'start', 600)
     S.table(tx, y, [['พับ', 9], ['ทิศ', 17], ['มุม', 10], ['R ใน', 10], ['Y (อ้างอิง)', 20]],
             [[f'B{i + 1}', 'ขึ้น (UP)' if bd['up'] else 'ลง (DOWN)', f"{round(bd['ang'])}°", fmt(bd['rin']), f"({fmt(bd['y'])})"] for i, bd in enumerate(fp['bends'])])
@@ -285,12 +303,12 @@ def plate_sheet(p, opt, sets):
     b = p.b; t = b.t; X, Y, Z = b.ext
     TV, SV = p.view('top'), p.view('front')
     fit = lambda s: (22 + s * X + 30 <= 200) and (24 + s * Y + 22 + max(s * t, 2) + 22 <= AREA[3])
-    sc, stxt = pick_scale(fit)
+    sc, stxt, sauto = _scale(f'{p.letter}:plate', fit, opt)
     ft = p.feats.get('top', [])
     warn = dfm(b, ft, None)
     S = Sheet('plate', f'ชิ้น {p.letter} · แผ่นเรียบ', (', '.join(dict.fromkeys(p.names)) or p.letter)[:40], stxt,
               [GEN, DEBURR, 'ตัดเลเซอร์จากไฟล์ DXF'] + ['⚠ ' + w for w in warn], p.mat(opt), str(p.count * sets))
-    S.d['warn'] = warn
+    S.d['warn'] = warn; S.d.update(key=f'{p.letter}:plate', sauto=sauto)
     pt = PV(TV, 22, 24, sc); pt.draw(S, opt.get('hidden')); S.occ.rect(pt.x, pt.y, pt.x + pt.w, pt.y + pt.h)
     for f in ft:
         if f.get('csk'): f['csk']['side'] = 'ด้านบน'
@@ -306,9 +324,10 @@ def other_sheet(p, opt, sets):
     b = p.b; X, Y, Z = b.ext
     FV, TV, SV = p.view('front'), p.view('top'), p.view('side')
     fit = lambda s: (22 + s * X + 26 + s * Y + 22 <= AREA[2]) and (24 + s * Z + 26 + s * Y + 22 <= AREA[3])
-    sc, stxt = pick_scale(fit)
+    sc, stxt, sauto = _scale(f'{p.letter}:other', fit, opt)
     S = Sheet('other', f'ชิ้น {p.letter} · {p.kind_txt}', (', '.join(dict.fromkeys(p.names)) or p.letter)[:40], stxt,
               ['ไม่ใช่ชิ้นแผ่นพับ — ใส่ขนาดรวมเท่านั้น ตรวจและเพิ่มรายละเอียดเอง', GEN], p.mat(opt), str(p.count * sets))
+    S.d.update(key=f'{p.letter}:other', sauto=sauto)
     pf = PV(FV, 22, 24, sc); pt = PV(TV, 22, 24 + pf.h + 26, sc); ps = PV(SV, 22 + pf.w + 26, 24, sc)
     for v in (pf, pt, ps): v.draw(S, opt.get('hidden'))
     for pv, nm, ax in ((pf, 'ภาพด้านหน้า', 'xz'), (pt, 'ภาพด้านบน', 'xy'), (ps, 'ภาพด้านข้าง', 'yz')):

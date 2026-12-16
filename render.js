@@ -26,7 +26,7 @@
     return `<path d="M${f3(tip[0])},${f3(tip[1])} L${f3(a[0])},${f3(a[1])} L${f3(b[0])},${f3(b[1])} Z" fill="${INK}"/>`;
   }
   /* dragging a dimension moves its dimension line (extension lines follow); the number stays on the line */
-  function hdim(it, dx, dy) {
+  function hdim(it, dx, dy, tt) {
     const A = it.A, B = it.B, yl = it.y + dy; let o = '';
     for (const p of [A, B]) { const s = yl > p[1] ? 1 : -1; o += line([p[0], p[1] + s * .8], [p[0], yl + s * 1.5]); }
     const lo = Math.min(A[0], B[0]), hi = Math.max(A[0], B[0]), w = tw(it.s, DT * FS), fit = hi - lo > w + 0.8;
@@ -34,30 +34,41 @@
     else o += line([lo - 4.5, yl], [hi + 4.5, yl]) + arrow([lo, yl], [1, 0]) + arrow([hi, yl], [-1, 0]);
     let tx = (lo + hi) / 2;
     if (!fit) tx = (it.tx != null && Math.abs(it.tx - (lo + hi) / 2) > 0.5) ? it.tx : hi + 3 + w / 2;
+    tx += (tt || [0, 0])[0];
+    const xa = Math.min(lo, tx - w / 2 - 0.5), xb = Math.max(hi, tx + w / 2 + 0.5);
+    if (xa < lo - 0.1 && fit) o += line([xa, yl], [lo, yl]);           /* number slid outside: extend the line under it */
+    if (xb > hi + 0.1 && fit) o += line([hi, yl], [xb, yl]);
     return o + text(tx, yl - .9, it.s);
   }
-  function vdim(it, dx, dy) {
+  function vdim(it, dx, dy, tt) {
     const A = it.A, B = it.B, xl = it.x + dx; let o = '';
     for (const p of [A, B]) { const s = xl > p[0] ? 1 : -1; o += line([p[0] + s * .8, p[1]], [xl + s * 1.5, p[1]]); }
     const lo = Math.min(A[1], B[1]), hi = Math.max(A[1], B[1]), w = tw(it.s, DT * FS);
     if (hi - lo > 6.5) o += line([xl, lo], [xl, hi]) + arrow([xl, lo], [0, -1]) + arrow([xl, hi], [0, 1]);
     else o += line([xl, lo - 4.5], [xl, hi + 4.5]) + arrow([xl, lo], [0, 1]) + arrow([xl, hi], [0, -1]);
-    if (hi - lo > w + 2) o += text(xl - .9, (lo + hi) / 2, it.s, DT, 'middle', 400, INK, -90);
-    else { const right = it.a === 'start'; o += text(right ? xl + 1.6 : xl - 1.2, (lo + hi) / 2 + 1.05, it.s, DT, right ? 'start' : 'end'); }
+    const sy = (tt || [0, 0])[1];
+    if (hi - lo > w + 2) {
+      const cy = (lo + hi) / 2 + sy, ya = Math.min(lo, cy - w / 2 - 0.5), yb = Math.max(hi, cy + w / 2 + 0.5);
+      if (ya < lo - 0.1) o += line([xl, ya], [xl, lo]); if (yb > hi + 0.1) o += line([xl, hi], [xl, yb]);
+      o += text(xl - .9, cy, it.s, DT, 'middle', 400, INK, -90);
+    } else { const right = it.a === 'start'; o += text(right ? xl + 1.6 : xl - 1.2, (lo + hi) / 2 + 1.05 + sy, it.s, DT, right ? 'start' : 'end'); }
     return o;
   }
-  function adim(it, dx, dy) {
+  function adim(it, dx, dy, tt) {
     const A = it.A, B = it.B, L = Math.hypot(B[0] - A[0], B[1] - A[1]), d = [(B[0] - A[0]) / L, (B[1] - A[1]) / L], n = [-d[1], d[0]];
     const off = it.o + dx * n[0] + dy * n[1], s = Math.sign(off) || 1;
     const a = [A[0] + n[0] * off, A[1] + n[1] * off], b = [B[0] + n[0] * off, B[1] + n[1] * off];
     let o = line([A[0] + n[0] * .8 * s, A[1] + n[1] * .8 * s], [a[0] + n[0] * 1.5 * s, a[1] + n[1] * 1.5 * s]) +
       line([B[0] + n[0] * .8 * s, B[1] + n[1] * .8 * s], [b[0] + n[0] * 1.5 * s, b[1] + n[1] * 1.5 * s]) + line(a, b) + arrow(a, [-d[0], -d[1]]) + arrow(b, d);
     let ang = Math.atan2(d[1], d[0]) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
-    const m = [(a[0] + b[0]) / 2 + n[0] * s * (s > 0 ? 2.6 : 1), (a[1] + b[1]) / 2 + n[1] * s * (s > 0 ? 2.6 : 1)];
+    const sl = tt ? tt[0] * d[0] + tt[1] * d[1] : 0;
+    const m = [(a[0] + b[0]) / 2 + d[0] * sl + n[0] * s * (s > 0 ? 2.6 : 1), (a[1] + b[1]) / 2 + d[1] * sl + n[1] * s * (s > 0 ? 2.6 : 1)];
     return o + text(m[0], m[1], it.s, DT, 'middle', 400, INK, ang);
   }
   function angle(it, dx, dy) {
-    const C = it.C, r = it.r; let a1 = Math.atan2(it.d1[1], it.d1[0]), a2 = Math.atan2(it.d2[1], it.d2[0]);
+    const C = it.C; let a1 = Math.atan2(it.d1[1], it.d1[0]), a2 = Math.atan2(it.d2[1], it.d2[0]);
+    const bx = it.d1[0] + it.d2[0], by = it.d1[1] + it.d2[1], bl = Math.hypot(bx, by) || 1;
+    const r = Math.max(2, it.r + (dx * bx + dy * by) / bl); dx = 0; dy = 0;
     let da = ((a2 - a1) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI); if (da > Math.PI) { [a1, a2] = [a2, a1]; da = 2 * Math.PI - da; }
     const P = []; for (let i = 0; i <= 40; i++) { const t = a1 + da * i / 40; P.push(C[0] + r * Math.cos(t), C[1] + r * Math.sin(t)); }
     const am = a1 + da / 2, n = P.length;
@@ -120,7 +131,9 @@
       const [dx, dy] = edits[it.id] || [0, 0];
       if (it.t === 'tx') { const t = text(it.x + dx, it.y + dy, it.s, it.z, it.a, it.wt, it.c, it.r); return it.id ? `<g class="ann" data-id="${it.id}">${t}</g>` : t; }
       const fn = { hd: hdim, vd: vdim, ad: adim, an: angle, ld: leader, bl: balloon, tb: table }[it.t];
-      return fn ? `<g class="ann${sel === String(it.id) ? ' sel' : ''}" data-id="${it.id}">${fn(it, dx, dy)}</g>` : '';
+      const tt = edits[it.id + ':t'] || [0, 0], so = edits[it.id + ':s'];
+      const it2 = so ? Object.assign({}, it, { s: so }) : it;
+      return fn ? `<g class="ann${sel === String(it.id) ? ' sel' : ''}" data-id="${it.id}" data-t="${it.t}">${fn(it2, dx, dy, tt)}</g>` : '';
     };
     const V = sh.views || [], groups = V.map(() => []), rest = [], del = new Set((edits.del || []).map(String));
     for (const it of sh.items.concat(edits.add || [])) { if (it.id != null && del.has(String(it.id))) continue; (it.v != null && groups[it.v] ? groups[it.v] : rest).push(it); }

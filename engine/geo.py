@@ -251,6 +251,7 @@ class View:
                 if fr > 0.5 and k != 'tangent': self._snap(e, R, o)
             for P in b.silhouettes(vw, h * 2):
                 self._add(P @ R.T - o, thin=False, hidden=hidden)
+        self.merge_circles()
 
     def p2(self, P):
         P = np.atleast_2d(P); return np.c_[P @ self.r, P @ self.u]
@@ -272,7 +273,14 @@ class View:
             if abs(ax @ self.v) > 0.999:
                 c = self.p2((R @ info[1] - o)[None])[0]; q = self.p2(P)
                 full = np.linalg.norm(P[0] - P[-1]) < 1e-6
-                self.snaps.append(dict(k='c', c=c, r=float(info[5]), full=bool(full), a=q[0], b=q[-1], m=q[len(q) // 2]))
+                ang = np.unwrap(np.arctan2(q[:, 1] - c[1], q[:, 0] - c[0])); sw = abs(float(ang[-1] - ang[0])) if not full else 2 * math.pi
+                self.snaps.append(dict(k='c', c=c, r=float(info[5]), full=bool(full), a=q[0], b=q[-1], m=q[len(q) // 2], sw=sw))
+    def merge_circles(self):
+        """SolidWorks writes a round hole as two half arcs: arcs on one centre and radius that add up to 360° are a circle"""
+        C = [s for s in self.snaps if s['k'] == 'c' and not s['full']]
+        for s in C:
+            same = [t for t in C if np.linalg.norm(t['c'] - s['c']) < 1e-3 and abs(t['r'] - s['r']) < 1e-3]
+            if sum(t['sw'] for t in same) > 2 * math.pi - 0.05: s['full'] = True
     def _add(self, P, thin=False, hidden=False):
         P = _densify(P, self.px * 1.5)
         m = self.visible(P); q = self.p2(P)
