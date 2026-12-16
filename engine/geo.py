@@ -17,7 +17,7 @@ def surf_raw(M, fid):
 
 class Body:
     def __init__(self, M, sb):
-        self.name = sb['name']; self.color = sb['color']
+        self.name = sb['name']; self.color = sb['color']; self.sid = sb['id']
         self.F = [M.face(('#', f)) for f in sb['face_ids']]
         for f in self.F:
             if f['surf']['type'] in ('CYLINDRICAL', 'CONICAL'):
@@ -283,3 +283,15 @@ def simplify(pl, tol=0.02):
     from shapely.geometry import LineString
     if len(pl) < 3: return pl
     return np.asarray(LineString(pl).simplify(tol).coords)
+
+
+def anchor(V, b, frame, taken=(), mind=0.0):
+    """a visible point on body b in view V (view mm), near the middle of b, away from points in taken"""
+    R, o = frame; best = None
+    P = np.vstack([_densify(e['pts'], 2 * V.px) for e in b.E.values()]) @ R.T - o
+    vis = V.visible(P); q = V.p2(P)
+    if vis.any(): q = q[vis]
+    c = q.mean(0); dd = np.linalg.norm(q - c, axis=1)
+    for i in np.argsort(dd):
+        if all(np.linalg.norm(q[i] - t) >= mind for t in taken): return q[i]
+    return q[np.argmin(dd)]

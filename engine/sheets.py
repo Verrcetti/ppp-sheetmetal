@@ -337,9 +337,10 @@ def assembly_sheet(parts, all_bodies, opt, sets):
     ext = V.hi - V.lo; sc = min(w / ext[0], h / ext[1])
     pv = PV(V, x0 + (w - ext[0] * sc) / 2, y0 + (h - ext[1] * sc) / 2, sc); pv.draw(S)
     S.tx(pv.x + pv.w / 2, AREA[3] - 2, 'ภาพ ISO · ไม่ตามมาตราส่วน', VT, wt=600)
+    taken = []
     for p in parts:
-        bb = next(q for q in all_bodies if q.name == p.b.name and q.V.shape == p.b.V.shape)
-        P = V.p2(bb.V @ R.T - o); c = P.mean(0); best = P[np.argmin(np.linalg.norm(P - c, axis=1))]
+        bb = next((q for q in all_bodies if q.sid == p.b.sid), p.b)
+        best = geo.anchor(V, bb, (R, o), taken, mind=12 / pv.sc); taken.append(best)
         A = pv.q(best); d = A - np.array([pv.x + pv.w / 2, pv.y + pv.h / 2]); d = d / (np.linalg.norm(d) or 1)
         for k in range(12):
             C = A + d * (10 + 3 * k)

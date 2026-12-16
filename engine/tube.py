@@ -137,12 +137,10 @@ def frame_sheets(parts, allb, opt, sets):
     w, h = 132, 140; e2 = V.hi - V.lo; sc = min(w / e2[0], h / e2[1])
     pv = PV(V, 16 + (w - e2[0] * sc) / 2, 18 + (h - e2[1] * sc) / 2, sc); pv.draw(S)
     S.tx(16 + w / 2, AREA[3] - 2, 'ภาพ ISO · ไม่ตามมาตราส่วน', VT, wt=600)
-    S.occ.rect(152, 12, AREA[2], AREA[3])
+    S.occ.rect(152, 12, AREA[2], AREA[3]); taken = []
     for p in tubes + conns:
-        b = next((b for b, c in inst if b.name == p.b.name and b.V.shape == p.b.V.shape), p.b)
-        c = classify(b)
-        P3 = F((c['p0'] + c['p1']) / 2) if c['k'] == 'tube' else F(c['node'])
-        A = pv.P(P3); dv = A - np.array([pv.x + pv.w / 2, pv.y + pv.h / 2]); dv = dv / (np.linalg.norm(dv) or 1)
+        b = next((b for b, c in inst if b.sid == p.b.sid), p.b)
+        q = geo.anchor(V, b, (R, o), taken, mind=12 / pv.sc); taken.append(q); A = pv.q(q)
         Cc = None
         for k in range(14):
             for rot in (0, 25, -25, 50, -50, 80, -80, 120, -120, 180):
