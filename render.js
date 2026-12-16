@@ -113,7 +113,7 @@
     const notes = sh.notes || [];
     if (notes.length) {
       const bw = TBX - I - 3;
-      o += `<rect x="${I}" y="${TBY}" width="${bw}" height="${TBH}" fill="#fff" stroke="${INK}" stroke-width="0.35"/>` + text(I + 2.5, TBY + 4.6, 'หมายเหตุ', 3.0, 'start', 600, INK, 0, false);
+      o += text(I + 2.5, TBY + 4.6, 'หมายเหตุ', 3.0, 'start', 600, INK, 0, false);
       const two = notes.length > 5, half = Math.ceil(notes.length / 2);
       notes.forEach((n, i) => {
         const c2 = two && i >= half, cx = I + 2.5 + (c2 ? bw / 2 : 0), ri = c2 ? i - half : i;
