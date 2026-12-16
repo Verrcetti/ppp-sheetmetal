@@ -29,7 +29,7 @@
     const lo = Math.min(A[0], B[0]), hi = Math.max(A[0], B[0]), w = tw(it.s, DT);
     if (hi - lo > w + 2) { o += line([lo, yl], [hi, yl]) + arrow([lo, yl], [-1, 0]) + arrow([hi, yl], [1, 0]); }
     else { o += line([lo - 4.5, yl], [hi + 4.5, yl]) + arrow([lo, yl], [1, 0]) + arrow([hi, yl], [-1, 0]); }
-    return o + text((it.tx != null ? it.tx : (lo + hi) / 2) + dx, yl - .9, it.s);
+    return o + text((it.tx != null ? it.tx : (lo + hi) / 2) + dx, (it.ty != null ? it.ty + dy : yl - .9), it.s);
   }
   function vdim(it, dx, dy) {
     const A = it.A, B = it.B, xl = it.x + dx; let o = '';
@@ -38,6 +38,7 @@
     if (hi - lo > 6.5) o += line([xl, lo], [xl, hi]) + arrow([xl, lo], [0, -1]) + arrow([xl, hi], [0, 1]);
     else o += line([xl, lo - 4.5], [xl, hi + 4.5]) + arrow([xl, lo], [0, 1]) + arrow([xl, hi], [0, -1]);
     if (hi - lo > w + 2) o += text(xl - .9, (lo + hi) / 2 + dy, it.s, DT, 'middle', 400, INK, -90);
+    else if (it.tx != null) o += text(it.tx + dx, it.ty + dy, it.s, DT, it.a || 'end');
     else o += text(xl - 1.2, (lo + hi) / 2 + 1.05 + dy, it.s, DT, 'end');
     return o;
   }

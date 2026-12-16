@@ -145,10 +145,15 @@ def _isect(a0, a1, b0, b1):
 def features(b, v_frame, to2):
     """features on planar faces whose outward normal points at the viewer (frame direction v_frame)"""
     out = []; seen = []
+    fac = [f for f in b.F if f['surf']['type'] == 'PLANE' and b.tfd(f['surf']['n']) @ v_frame >= 0.999]
+    for f in fac:
+        if f.get('area') is None: f['area'] = b.plane_area(f)
+    amax = max((f['area'] for f in fac), default=0)
     for f in b.F:
         if f['surf']['type'] != 'PLANE': continue
         n = b.tfd(f['surf']['n'])
         if n @ v_frame < 0.999: continue
+        main = f['area'] >= 0.2 * amax
         outer = next((L for L in f['loops'] if L['outer']), None)
         for L in f['loops']:
             if L['outer']: continue
@@ -172,7 +177,94 @@ def features(b, v_frame, to2):
                             ft['d'] = d
             ft['face'] = f['id']; ft['edge_d'] = _edge_dist(b, f, outer, ft, to2)
             out.append(ft)
+            if ft['k'] == 'cut' and main: out += _outline(b, f, L, to2)
+        if outer is not None and main: out += _outline(b, f, outer, to2)
+    # one entry per coordinate / radius / chamfer
+    seen_k = set(); res = []
+    for ft in out:
+        if ft['k'] in ('kx', 'ky'):
+            key = (ft['k'], round(ft['v'], 2))
+            if key in seen_k: continue
+            seen_k.add(key)
+        res.append(ft)
+    return res
+
+def _outline(b, f, L, to2):
+    """shape of a face boundary: coordinates of straight edges, arc extremes, oblique ends; R and chamfer callouts"""
+    bend = set(getattr(b, 'bend_faces', []))
+    E = []
+    for pts, info, eid in L['edges']:
+        e = _e2(b, pts, info, to2); others = [g for g in b.E[eid]['faces'] if g != f['id']]
+        e['skip'] = any(g in bend for g in others) or b.edge_kind(eid) == 'tangent'
+        E.append(e)
+    out = []; n = len(E)
+    def axis_line(e):
+        d = e['p1'] - e['p0']; Lg = np.linalg.norm(d)
+        if e['k'] != 'line' or Lg < 1e-6: return None
+        if abs(d[0]) < 0.01 * Lg: return 'v'
+        if abs(d[1]) < 0.01 * Lg: return 'h'
+        return 'o'
+    def end_pt(i, which):
+        """line end, or the virtual sharp when that end runs into a fillet arc followed by another line"""
+        e = E[i]; j = (i + 1) % n if which == 1 else (i - 1) % n; a = E[j]
+        p = e['p1'] if which == 1 else e['p0']
+        if a['k'] == 'arc' and not a['full']:
+            k = (j + 1) % n if which == 1 else (j - 1) % n; l2 = E[k]
+            if l2['k'] == 'line':
+                d1 = e['p1'] - e['p0']; d2 = l2['p1'] - l2['p0']
+                if abs(d1[0] * d2[1] - d1[1] * d2[0]) > 1e-6 * np.linalg.norm(d1) * np.linalg.norm(d2):
+                    return _isect(e['p0'], e['p1'], l2['p0'], l2['p1'])
+        return p
+    for i, e in enumerate(E):
+        if e['skip']: continue
+        if e['k'] == 'line':
+            a = axis_line(e)
+            if a == 'v': out.append(dict(k='kx', v=float(e['p0'][0])))
+            elif a == 'h': out.append(dict(k='ky', v=float(e['p0'][1])))
+            elif a == 'o':
+                pv, nx = E[(i - 1) % n], E[(i + 1) % n]
+                d = np.abs(e['p1'] - e['p0'])
+                small = np.linalg.norm(d) < 0.3 * max(np.ptp(np.vstack([q['pts'] for q in E]), axis=0).max(), 1)
+                if small and axis_line(pv) in ('v', 'h') and axis_line(nx) in ('v', 'h') and axis_line(pv) != axis_line(nx):
+                    txt = f'{_f(d[0])} × 45°' if abs(d[0] - d[1]) < 0.05 else f'{_f(d[0])} × {_f(d[1])}'
+                    out.append(dict(k='cham', s=txt, p=(e['p0'] + e['p1']) / 2, nrm=_onrm(e, E)))
+                    continue
+                for w_, p in ((0, end_pt(i, 0)), (1, end_pt(i, 1))):
+                    out.append(dict(k='kx', v=float(p[0]))); out.append(dict(k='ky', v=float(p[1])))
+                    # angle against the straight edge on that side (through a fillet if there is one)
+                    j = (i + 1) % n if w_ else (i - 1) % n
+                    if E[j]['k'] == 'arc' and not E[j]['full']: j = (j + 1) % n if w_ else (j - 1) % n
+                    o2 = E[j]
+                    if o2['k'] == 'line' and axis_line(o2) in ('v', 'h') and not o2['skip']:
+                        far1 = e['p0'] if w_ else e['p1']; d1 = far1 - p; d1 = d1 / np.linalg.norm(d1)
+                        q0, q1 = o2['p0'], o2['p1']; far2 = q0 if np.linalg.norm(q0 - p) > np.linalg.norm(q1 - p) else q1
+                        d2 = far2 - p; d2 = d2 / (np.linalg.norm(d2) or 1)
+                        a = math.degrees(math.acos(max(-1, min(1, d1 @ d2))))
+                        if 1 < a < 179: out.append(dict(k='ang', p=p, d1=d1, d2=d2, a=a))
+        elif e['k'] == 'arc' and not e['full']:
+            P = e['pts']; c = e['c']; r = e['r']
+            sweep = abs(np.unwrap(np.arctan2(P[:, 1] - c[1], P[:, 0] - c[0]))[-1] - np.unwrap(np.arctan2(P[:, 1] - c[1], P[:, 0] - c[0]))[0])
+            if sweep > math.radians(150):              # half-round end: its extreme is an edge of the shape
+                for ax, kk in ((0, 'kx'), (1, 'ky')):
+                    for j in (int(np.argmin(P[:, ax])), int(np.argmax(P[:, ax]))):
+                        if 0 < j < len(P) - 1 and abs(P[j, ax] - P[0, ax]) > 0.05 and abs(P[j, ax] - P[-1, ax]) > 0.05:
+                            out.append(dict(k=kk, v=float(P[j, ax])))
+            m = P[len(P) // 2]
+            out.append(dict(k='arc', r=round(r, 2), p=m, c=c))
+        elif e['k'] == 'poly':
+            P = e['pts']
+            for p in (P[0], P[-1]):
+                out.append(dict(k='kx', v=float(p[0]))); out.append(dict(k='ky', v=float(p[1])))
     return out
+
+def _f(v):
+    v = round(float(v), 2)
+    return f'{v:.0f}' if abs(v - round(v)) < 0.005 else (f'{v:.1f}' if abs(v * 10 - round(v * 10)) < 0.05 else f'{v:.2f}')
+
+def _onrm(e, E):
+    d = e['p1'] - e['p0']; nrm = np.array([-d[1], d[0]]) / np.linalg.norm(d)
+    cen = np.vstack([q['pts'] for q in E]).mean(0)
+    return nrm if nrm @ ((e['p0'] + e['p1']) / 2 - cen) > 0 else -nrm
 
 def _cone_inner(b, gid, D):
     best = D

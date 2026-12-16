@@ -64,11 +64,11 @@ class Sheet:
         s = f'({s})' if paren else s
         lo, hi = sorted([A[0], B[0]]); w = tw(s, DT)
         tx = (lo + hi) / 2; ty = yl - 0.9
-        if hi - lo < w + 2:                                  # small: text beside the arrows
-            for cand in (hi + 3 + w / 2, lo - 3 - w / 2):
-                if self.occ.free(*tbox(cand, ty, s, DT, 'middle')): tx = cand; break
+        if hi - lo < w + 0.8:                                # small: text beside the arrows
+            for cand, dyy in ((hi + 3 + w / 2, 0), (lo - 3 - w / 2, 0), ((lo + hi) / 2, -3.6), (hi + 3 + w / 2, -3.6), (lo - 3 - w / 2, -3.6), (hi + 7 + w, 0), (lo - 7 - w, 0), ((lo + hi) / 2, -7.2), (hi + 3 + w / 2, -7.2), (lo - 3 - w / 2, -7.2)):
+                if self.occ.free(*tbox(cand, ty + dyy, s, DT, 'middle')): tx = cand; ty += dyy; break
             else: tx = hi + 3 + w / 2
-        self.items.append(dict(t='hd', A=_r(A), B=_r(B), y=round(yl, 3), s=s, tx=round(tx, 3), id=self.id()))
+        self.items.append(dict(t='hd', A=_r(A), B=_r(B), y=round(yl, 3), s=s, tx=round(tx, 3), ty=round(ty, 3), id=self.id()))
         for p in (A, B): self.occ.line([(p[0], p[1]), (p[0], yl)], 0.2)
         self.occ.line([(lo - (4.5 if hi - lo < w + 2 else 0), yl), (hi + (4.5 if hi - lo < w + 2 else 0), yl)], 0.2)
         self.occ.rect(*tbox(tx, ty, s, DT, 'middle'), text=True)
@@ -76,11 +76,17 @@ class Sheet:
         s = f'({s})' if paren else s
         lo, hi = sorted([A[1], B[1]]); w = tw(s, DT)
         rot = hi - lo > w + 2
-        self.items.append(dict(t='vd', A=_r(A), B=_r(B), x=round(xl, 3), s=s, id=self.id()))
+        it = dict(t='vd', A=_r(A), B=_r(B), x=round(xl, 3), s=s, id=self.id())
+        if not rot:
+            for tx_, ty_, an in ((xl - 1.2, (lo + hi) / 2 + 1.05, 'end'), (xl + 1.6, (lo + hi) / 2 + 1.05, 'start'),
+                                 (xl - 1.2, lo - 3.2, 'end'), (xl - 1.2, hi + 4.4, 'end'), (xl + 1.6, lo - 3.2, 'start'), (xl + 1.6, hi + 4.4, 'start')):
+                if self.occ.free(*tbox(tx_, ty_, s, DT, an)): break
+            it.update(tx=round(tx_, 3), ty=round(ty_, 3), a=an)
+        self.items.append(it)
         for p in (A, B): self.occ.line([(p[0], p[1]), (xl, p[1])], 0.2)
         self.occ.line([(xl, lo), (xl, hi)], 0.2)
         if rot: self.occ.rect(xl - 1.2 - DT, (lo + hi) / 2 - w / 2, xl - 0.2, (lo + hi) / 2 + w / 2, text=True)
-        else: self.occ.rect(*tbox(xl - 1.2, (lo + hi) / 2 + 1.05, s, DT, 'end'), text=True)
+        else: self.occ.rect(*tbox(it['tx'], it['ty'], s, DT, it['a']), text=True)
     def adim(self, A, B, off, s):
         A = np.asarray(A); B = np.asarray(B); d = (B - A) / np.linalg.norm(B - A); n = np.array([-d[1], d[0]])
         self.items.append(dict(t='ad', A=_r(A), B=_r(B), o=round(off, 3), s=s, id=self.id()))
@@ -153,15 +159,19 @@ def pick_scale(need):
     return SCALES[-1]
 
 # ---------------------------------------------------------------- dimensioning helpers
-def chains(feats, ax, lo, hi):
+def chains(feats, ax, lo, hi, t=None):
     """positions along axis ax (0 = paper-x direction of the view, 1 = up) for a chain from edge to edge"""
     xs = [lo, hi]
     for f in feats:
         if f['k'] in ('hole', 'slot'): xs.append(float(f['c'][ax]))
-        else: xs += [float(f['lo'][ax]), float(f['hi'][ax])]
+        elif f['k'] == 'rect': xs += [float(f['lo'][ax]), float(f['hi'][ax])]
+        elif f['k'] == ('kx', 'ky')[ax]: xs.append(float(f['v']))
+    xs = [min(max(x, lo), hi) for x in xs]
+    if t: xs = [x for x in xs if not (abs(x - lo - t) < 0.05 or abs(hi - x - t) < 0.05)]   # sheet thickness seen edge-on
     xs = sorted(xs); out = [xs[0]]
     for v in xs[1:]:
-        if v - out[-1] > 0.05: out.append(v)
+        if v - out[-1] > 0.3: out.append(v)
+    if hi - out[-1] < 0.3 and len(out) > 1: out[-1] = hi
     return out
 
 def hole_text(f, n):
@@ -177,6 +187,7 @@ def hole_text(f, n):
 def groups(feats):
     g = {}
     for f in feats:
+        if f['k'] not in ('hole', 'slot', 'rect', 'cut'): continue
         key = (f['k'], f.get('d'), f.get('w'), f.get('L'), (f.get('csk') or {}).get('D'),
                tuple(np.round(f['hi'] - f['lo'], 2)) if f['k'] == 'rect' else None)
         if f['k'] == 'cut': key = ('cut', id(f))

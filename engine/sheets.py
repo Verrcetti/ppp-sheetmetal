@@ -69,7 +69,7 @@ def formed_sheet(p, opt, sets):
     warn = dfm(b, p.feats.get('top', []) + p.feats.get('front', []), p.prof)
     notes = ['ระยะพับวัดถึงจุดตัดเสมือนของผิวนอก (virtual sharp)', GEN, DEBURR] + ['⚠ ' + w for w in warn]
     S = Sheet('formed', f'ชิ้น {p.letter} · ภาพหลังพับ', (', '.join(dict.fromkeys(p.names)) or p.letter)[:40], stxt, notes[:8], p.mat(opt), str(p.count * sets))
-    S.d['warn'] = warn
+    S.d['warn'] = warn; S.d['t_'] = t
     pf = PV(FV, xL, yT, sc); pt = PV(TV, xL, yT + pf.h + 30, sc)
     ps = PV(SV, xL + pf.w + 32, yT, sc)
     for v in (pf, pt, ps): v.draw(S, opt.get('hidden')); S.occ.rect(v.x, v.y, v.x + v.w, v.y + v.h)
@@ -92,21 +92,22 @@ def formed_sheet(p, opt, sets):
     _iso(S, p, x0, y0, w, h)
     return S
 
-def _dims(S, pv, feats, xs, ys, xtotal=True, ychain=True, xchain=True, callout=(1, -1)):
+def _dims(S, pv, feats, xs, ys, xtotal=True, ychain=True, xchain=True, callout=(1, -1), ytotal=False):
     from draw import chains
     V = pv.V; lo, hi = V.lo + 2 * V.px, V.hi - 2 * V.px
     P = lambda a, b: pv.q((a, b))
-    if xchain or xtotal:
-        cx = chains(feats, 0, lo[0], hi[0]) if xchain else [lo[0], hi[0]]
-        yb = pv.y + pv.h + 6; tier = 0
-        if len(cx) > 2:
-            for a, c in zip(cx[:-1], cx[1:]): S.hdim(P(a, lo[1]), P(c, lo[1]), yb, fmt(c - a))
-            tier = 1
-        if xtotal: S.hdim(P(cx[0], lo[1]), P(cx[-1], lo[1]), yb + 7 * tier, fmt(cx[-1] - cx[0]))
-    if ychain:
-        cy = chains(feats, 1, lo[1], hi[1]); xr = pv.x + pv.w + 6
-        if len(cy) > 2:
-            for a, c in zip(cy[:-1], cy[1:]): S.vdim(P(hi[0], a), P(hi[0], c), xr, fmt(c - a))
+    cx = chains(feats, 0, lo[0], hi[0], S.d.get('t_')) if xchain else [lo[0], hi[0]]
+    cy = chains(feats, 1, lo[1], hi[1], S.d.get('t_')) if ychain else [lo[1], hi[1]]
+    yb = pv.y + pv.h + 6; xr = pv.x + pv.w + 6
+    xc = xchain and len(cx) > 2; yc = ychain and len(cy) > 2
+    # overall sizes first (outer tier), then the chains find room for small numbers around them
+    if xtotal: S.hdim(P(cx[0], lo[1]), P(cx[-1], lo[1]), yb + 7 * xc, fmt(cx[-1] - cx[0]))
+    if ytotal: S.vdim(P(hi[0], cy[0]), P(hi[0], cy[-1]), xr + 8 * yc, fmt(cy[-1] - cy[0]))
+    if xc:
+        for a, c in zip(cx[:-1], cx[1:]): S.hdim(P(a, lo[1]), P(c, lo[1]), yb, fmt(c - a))
+    if yc:
+        for a, c in zip(cy[:-1], cy[1:]): S.vdim(P(hi[0], a), P(hi[0], c), xr, fmt(c - a))
+    _angles(S, pv, feats)
     for f in feats:
         if f['k'] in ('hole', 'slot'):
             c = P(*f['c']); r = ((f.get('csk') or {}).get('D') or f.get('d') or f.get('w')) / 2 * pv.sc + 1.5
@@ -120,6 +121,34 @@ def _dims(S, pv, feats, xs, ys, xtotal=True, ychain=True, xchain=True, callout=(
         f = max(grp, key=lambda q: (q['c'][1], q['c'][0])); c = P(*f['c'])
         rad = ((f.get('csk') or {}).get('D') or f.get('d') or f.get('w') or 0) / 2 * pv.sc
         S.leader(c + np.array([rad * 0.707, -rad * 0.707]), txt, prefer=callout)
+    _shape_callouts(S, pv, feats)
+
+def _angles(S, pv, feats):
+    """angle of each oblique outline edge against the straight edge it meets (one arc per different angle)"""
+    done = set(); k = 0
+    for f in feats:
+        if f['k'] != 'ang' or k >= 6: continue
+        key = round(f['a'], 1)
+        if key in done: continue
+        done.add(key); k += 1
+        C = pv.q(f['p']); d1 = np.array([f['d1'][0], -f['d1'][1]]); d2 = np.array([f['d2'][0], -f['d2'][1]])
+        a = f['a']; S.angle(C, d1, d2, 8, f'{round(a)}°' if abs(a - round(a)) < 0.05 else f'{a:.1f}°')
+
+def _shape_callouts(S, pv, feats):
+    """R of every arc (grouped by size) and chamfers of the outline"""
+    P = lambda q: pv.q(q)
+    rg = {}
+    for f in feats:
+        if f['k'] == 'arc': rg.setdefault(f['r'], []).append(f)
+    for r, L in sorted(rg.items()):
+        f = L[0]; A = P(f['p']); o = np.asarray(f['p']) - np.asarray(f['c']); sx = 1 if o[0] >= 0 else -1; sy = -1 if o[1] >= 0 else 1
+        S.leader(A, f'R{fmt(r)}' + (f' ×{len(L)}' if len(L) > 1 else ''), prefer=(sx, sy), rmin=5)
+    cg = {}
+    for f in feats:
+        if f['k'] == 'cham': cg.setdefault(f['s'], []).append(f)
+    for txt, L in cg.items():
+        f = L[0]; A = P(f['p']); nv = f['nrm']
+        S.leader(A, ('ลบมุม ' + txt) + (f' ×{len(L)}' if len(L) > 1 else ''), prefer=(1 if nv[0] >= 0 else -1, -1 if nv[1] >= 0 else 1), rmin=5)
 
 def side_dims(S, ps, prof, t):
     if not prof:
@@ -259,12 +288,8 @@ def plate_sheet(p, opt, sets):
     for f in ft:
         if f.get('csk'): f['csk']['side'] = 'ด้านบน'
     pt.label(S, 'ภาพด้านบน', 6 + 7 * (2 if len(ft) else 1) + 4)
-    _dims(S, pt, ft, 'below', 'right', xtotal=True, ychain=True, callout=(1, -1))
+    _dims(S, pt, ft, 'below', 'right', xtotal=True, ychain=True, callout=(1, -1), ytotal=True)
     V = pt.V; lo, hi = V.lo + 2 * V.px, V.hi - 2 * V.px
-    if len([1]) and len(ft) == 0 or True:
-        from draw import chains
-        cy = chains(ft, 1, lo[1], hi[1]); xr = pt.x + pt.w + 6 + (8 if len(cy) > 2 else 0)
-        S.vdim(pt.q((hi[0], lo[1])), pt.q((hi[0], hi[1])), xr, fmt(hi[1] - lo[1]))
     ps = PV(SV, 22, pt.y + pt.h + 6 + 7 * 2 + 14, sc); ps.draw(S); ps.label(S, 'ภาพด้านหน้า', 10)
     S.leader(ps.q((V.lo[0] + (hi[0] - lo[0]) * 0.7, t / 2)), f'หนา {fmt(t)}', prefer=(1, 1), rmin=6)
     _iso(S, p, 205, 24, AREA[2] - 205, 110)
